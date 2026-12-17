@@ -1,7 +1,7 @@
 // Figuarts Vault service worker.
 // App shell: cache-first. Catalog/price data: network-first so weekly updates show up.
-const CACHE = 'figuarts-vault-v4';
-const SHELL = ['./', './index.html', './css/app.css', './js/price-reader.js', './js/app.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'figuarts-vault-v5';
+const SHELL = ['./', './index.html', './css/app.css', './js/price-reader.js', './js/app.js', './manifest.webmanifest', './icon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

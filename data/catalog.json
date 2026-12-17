@@ -6231,6 +6231,30 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4543112819741-1.webp",
+    "images/legacy/4543112819741-2.webp",
+    "images/legacy/4543112819741-3.webp",
+    "images/legacy/4543112819741-4.webp"
+   ],
+   "id": "L-4543112819741",
+   "name": "Piccolo -Special Color Edition- (SDCC 2013)",
+   "series": "Dragon Ball Z",
+   "character": "Piccolo",
+   "releaseDate": "2013-07",
+   "releaseType": "Event Exclusive",
+   "jan": "4543112819741",
+   "msrpUsd": 40,
+   "aliases": [
+    "SDCC 2013",
+    "US Exclusive",
+    "Comic-Con"
+   ],
+   "legacy": true,
+   "year": 2013,
+   "upcoming": false
+  },
+  {
    "id": "t10271",
    "tamashiiId": 10271,
    "name": "Frieza Final Form",
@@ -6277,19 +6301,6 @@
    ],
    "url": "https://tamashiiweb.com/item/10221/?wovn=en",
    "character": "Vegeta",
-   "year": 2013,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4543112819741",
-   "name": "Piccolo -SDCC 2013 Exclusive-",
-   "series": "Dragon Ball Z",
-   "character": "Piccolo",
-   "releaseDate": "2013",
-   "releaseType": "Event Exclusive",
-   "jan": "4543112819741",
-   "legacy": true,
    "year": 2013,
    "upcoming": false
   },

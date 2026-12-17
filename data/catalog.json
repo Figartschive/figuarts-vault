@@ -4811,6 +4811,32 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4573102567994-1.webp",
+    "images/legacy/4573102567994-2.webp",
+    "images/legacy/4573102567994-3.webp",
+    "images/legacy/4573102567994-4.webp",
+    "images/legacy/4573102567994-5.webp",
+    "images/legacy/4573102567994-6.webp"
+   ],
+   "id": "L-4573102567994",
+   "name": "Golden Frieza -Event Exclusive Color Edition- (SDCC 2019)",
+   "series": "Dragon Ball Z",
+   "character": "Frieza",
+   "releaseDate": "2019-07",
+   "releaseType": "Event Exclusive",
+   "jan": "4573102567994",
+   "msrpUsd": 55,
+   "aliases": [
+    "SDCC 2019",
+    "Golden Freeza",
+    "Comic-Con"
+   ],
+   "legacy": true,
+   "year": 2019,
+   "upcoming": false
+  },
+  {
    "id": "t12834",
    "tamashiiId": 12834,
    "name": "Android 21",
@@ -5009,19 +5035,6 @@
    ],
    "url": "https://tamashiiweb.com/item/12702/?wovn=en",
    "character": "Mr. Satan",
-   "year": 2019,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4573102567994",
-   "name": "Golden Frieza -Event Exclusive Color Edition- (SDCC 2019)",
-   "series": "Dragon Ball Z",
-   "character": "Frieza",
-   "releaseDate": "2019",
-   "releaseType": "Event Exclusive",
-   "jan": "4573102567994",
-   "legacy": true,
    "year": 2019,
    "upcoming": false
   },

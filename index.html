@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Figuarts Vault">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Figuarts Vault</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0e12;--panel:#171920;--panel2:#20232c;--line:#2b2e39;--muted:#9ca3b4;--text:#f4f5f8;--gold:#f2b84b;--green:#6fd3a2;--red:#ff7777;--blue:#87b9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202431 0,#0d0e12 48%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:18px 16px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ffcf68,#c67b1c);display:grid;place-items:center;color:#17120a;font-weight:1000;font-size:17px;box-shadow:0 6px 22px #d58b2633}
+h1{font-size:20px;letter-spacing:.3px;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.top-actions{display:flex;gap:8px}.iconbtn,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 12px}
+.hero{border:1px solid #39333a;background:linear-gradient(115deg,#29232b,#171920 58%,#24212a);border-radius:19px;padding:20px;position:relative;overflow:hidden;margin-bottom:16px}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-55px;top:-55px;border:24px solid #f2b84b12;box-shadow:0 0 0 24px #f2b84b09,0 0 0 48px #f2b84b06}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}
+.hero h2{font-size:26px;margin:8px 0 6px;max-width:540px;line-height:1.1}.hero p{color:#b8bbc6;margin:0;max-width:520px;line-height:1.5;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
+.stat .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.stat .value{font-size:20px;font-weight:800;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 13px;margin-bottom:4px}
+.nav button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 14px;border-radius:99px;font-size:13px}
+.nav button.active{background:var(--gold);color:#21170a;border-color:var(--gold);font-weight:800}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.sectionhead h3{margin:0;font-size:18px}.count{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.search{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 13px}
+select,.field input,.field select,.field textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:.15s}
+.card:active{transform:scale(.985)}.photo{height:160px;background:radial-gradient(circle at 50% 35%,#393d4a,#1a1c24 65%);display:grid;place-items:center;overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:contain;padding:10px}.placeholder{font-size:38px;opacity:.7}
+.pill{position:absolute;top:9px;left:9px;background:#0b0c10d9;border:1px solid #ffffff22;color:var(--gold);font-size:9px;padding:5px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.7px}
+.cardbody{padding:11px}.name{font-size:13px;font-weight:750;line-height:1.3;min-height:34px}.meta{color:var(--muted);font-size:11px;margin-top:5px}.price-row{display:flex;justify-content:space-between;gap:6px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:11px}.price-row b{font-size:13px}
+.empty{border:1px dashed #454958;border-radius:15px;padding:35px 18px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.panel h3{margin:0 0 12px;font-size:16px}.rowline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.rowline:last-child{border:0}.muted{color:var(--muted)}
+.primary{background:var(--gold);border:0;color:#21170a;font-weight:850;border-radius:11px;padding:11px 15px}
+.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 13px}
+.danger{color:var(--red);border-color:#63383d}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.wide{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:5;padding:0}.modal.open{display:flex}
+.sheet{width:min(700px,100%);max-height:92vh;overflow:auto;background:#14161d;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 17px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -15px 60px #0008}
+.sheettop{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheettop h2{font-size:19px;margin:0}
+.detailphoto{height:210px;border-radius:14px;background:radial-gradient(circle,#3a3e49,#1b1d25);display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.detailphoto img{height:100%;max-width:100%;object-fit:contain}
+.detailgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.detailstat{background:var(--panel2);border-radius:11px;padding:11px}.detailstat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.detailstat b{display:block;margin-top:5px;font-size:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions>*{flex:1}
+.notice{font-size:12px;line-height:1.5;color:#c2c5d0;background:#24212a;border:1px solid #4a3c2c;border-radius:12px;padding:12px;margin-top:12px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#111319ed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:3;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bottomnav .inner{width:min(600px,100%);display:flex;justify-content:space-around}.bottomnav button{background:none;border:0;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center}.bottomnav button span{font-size:19px}.bottomnav button.active{color:var(--gold)}
+.hidden{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo{height:155px}.stats{grid-template-columns:repeat(2,1fr)}.stat .value{font-size:19px}.hero h2{font-size:24px}}
+@media(min-width:761px){.app{padding-top:28px}.sheet{border-radius:22px;margin-bottom:5vh}.modal{align-items:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">FV</div><div><h1>FIGUARTS VAULT</h1><div class="sub">Dragon Ball collection tracker</div></div></div>
+ <div class="top-actions"><button class="iconbtn" id="exportBtn" title="Backup">⇩</button><button class="iconbtn" id="addBtn" title="Add figure">＋</button></div>
+</header>
+<section class="hero">
+ <div class="eyebrow">Your collection. Your archive.</div>
+ <h2>Build your Dragon Ball shelf.</h2>
+ <p>Track every release, what you paid, and what your collection may be worth today.</p>
+</section>
+<section class="stats">
+ <div class="stat"><div class="label">Figures owned</div><div class="value" id="ownedCount">0</div><div class="hint">Individual copies</div></div>
+ <div class="stat"><div class="label">Total spent</div><div class="value" id="spent">$0</div><div class="hint">Your purchase cost</div></div>
+ <div class="stat"><div class="label">Estimated value</div><div class="value" id="market">$0</div><div class="hint">Latest saved estimates</div></div>
+ <div class="stat"><div class="label">Gain / loss</div><div class="value" id="gain">$0</div><div class="hint">Compared with purchase cost</div></div>
+</section>
+<nav class="nav" id="tabs">
+ <button class="active" data-tab="collection">My Collection</button><button data-tab="catalog">Full Catalog</button><button data-tab="wishlist">Wishlist</button><button data-tab="market">Market & Prices</button>
+</nav>
+<main>
+<section id="collectionView">
+ <div class="sectionhead"><h3>My Collection</h3><span class="count" id="collectionCount">0 figures</span></div>
+ <div class="controls"><input class="search" id="search" placeholder="Search figures or characters…"><select id="sort"><option value="name">Name A–Z</option><option value="year">Release year</option><option value="value">Market value</option><option value="paid">Purchase price</option></select></div>
+ <div class="grid" id="collectionGrid"></div>
+</section>
+<section id="catalogView" class="hidden">
+ <div class="sectionhead"><h3>Dragon Ball Catalog</h3><span class="count" id="catalogCount">Starter catalog</span></div>
+ <div class="notice">Catalog foundation: the official TAMASHII WEB Dragon Ball + S.H.Figuarts product filter currently lists 211 product results. This starter build includes your Nappa record; the full historical catalog still needs to be imported and checked release-by-release. Use the official catalog link below as the source of truth.</div>
+ <div class="controls"><input class="search" id="catalogSearch" placeholder="Search catalog…"><button class="secondary" id="officialCatalog">Official catalog ↗</button></div>
+ <div class="grid" id="catalogGrid"></div>
+</section>
+<section id="wishlistView" class="hidden">
+ <div class="sectionhead"><h3>Wishlist</h3><span class="count" id="wishCount">0 wanted</span></div>
+ <div class="grid" id="wishlistGrid"></div>
+</section>
+<section id="marketView" class="hidden">
+ <div class="sectionhead"><h3>Market & Prices</h3></div>
+ <div class="panel"><h3>Price tracking status</h3><div class="rowline"><span>Live active eBay listings</span><b>Search links ready</b></div><div class="rowline"><span>eBay sold-price automation</span><b class="muted">API access restricted</b></div><div class="rowline"><span>Saved market estimates</span><b id="pricedCount">0 figures</b></div><div class="notice">The official eBay Browse API provides active listings, not sold prices. eBay's sold-data Marketplace Insights API is limited-release. This version therefore opens targeted eBay sold searches and lets you save a verified estimate. Automatic sold-price syncing can be added later if a permitted data provider/API is chosen.</div></div>
+ <div class="panel"><h3>Price-check workflow</h3><p class="muted" style="font-size:13px;line-height:1.5">Open a figure, use “Check sold listings,” compare like-for-like examples (same release, condition, completeness), then save a current estimate and note how many comparable sales you used.</p></div>
+ <div id="marketRows"></div>
+</section>
+</main>
+</div>
+<div class="bottomnav"><div class="inner">
+<button class="active" data-tab="collection"><span>▦</span>Collection</button><button data-tab="catalog"><span>⌕</span>Catalog</button><button data-tab="wishlist"><span>♡</span>Wishlist</button><button data-tab="market"><span>↗</span>Market</button>
+</div></div>
+<div class="modal" id="modal"><div class="sheet"><div class="sheettop"><h2 id="modalTitle">Figure details</h2><button class="secondary" id="closeModal">✕</button></div><div id="modalContent"></div></div></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+<script>
+const KEY='figuarts-vault-v1';
+const seed=[{
+ id:'nappa-event-2021',name:'Nappa -Event Exclusive Color Edition-',character:'Nappa',series:'Dragon Ball Super',year:2021,releaseType:'Event Exclusive',msrp:70,paid:100,market:150,quantity:1,owned:true,wishlist:false,condition:'Mint',box:'Mint box · opened',complete:true,image:'',lastChecked:'2026-12-15',comps:2,notes:'Purchased sealed and complete for $100. Since opened; figure and accessories are mint, complete, and box remains mint. Current estimate is based on only 2 comparable sales; refresh with more opened/complete examples.',source:'Saved tracker estimate'
+}];
+let db=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:seed}catch(e){return seed}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const money=n=>Number.isFinite(Number(n))?'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stats(){
+ const own=db.filter(x=>x.owned),count=own.reduce((a,x)=>a+(+x.quantity||1),0),spent=own.reduce((a,x)=>a+(+x.paid||0)*(+x.quantity||1),0),val=own.reduce((a,x)=>a+(+x.market||0)*(+x.quantity||1),0);
+ $('ownedCount').textContent=count;$('spent').textContent=money(spent);$('market').textContent=money(val);
+ const g=val-spent;$('gain').textContent=(g>=0?'+':'−')+money(Math.abs(g));$('gain').style.color=g>=0?'var(--green)':'var(--red)';
+ $('pricedCount').textContent=own.filter(x=>+x.market>0).length+' figures';
+}
+function $(id){return document.getElementById(id)}
+function card(x){
+ return `<article class="card" data-id="${esc(x.id)}"><div class="photo">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" onerror="this.remove()">`:'<div class="placeholder">✦</div>'}<span class="pill">${esc(x.releaseType||'Standard')}</span></div><div class="cardbody"><div class="name">${esc(x.name)}</div><div class="meta">${esc(x.series||'Dragon Ball')} · ${esc(x.year||'Year unknown')}</div><div class="price-row"><span>Market estimate</span><b>${money(+x.market||0)}</b></div></div></article>`;
+}
+function bindCards(container){container.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>openDetail(c.dataset.id)))}
+function render(){
+ stats();
+ const q=($('search').value||'').toLowerCase(),sort=$('sort').value;
+ let own=db.filter(x=>x.owned&&(`${x.name} ${x.character} ${x.series}`).toLowerCase().includes(q));
+ own.sort((a,b)=>sort==='year'?(+b.year||0)-(+a.year||0):sort==='value'?(+b.market||0)-(+a.market||0):sort==='paid'?(+b.paid||0)-(+a.paid||0):a.name.localeCompare(b.name));
+ $('collectionCount').textContent=own.length+' releases';
+ $('collectionGrid').innerHTML=own.length?own.map(card).join(''):'<div class="empty"><strong>Your shelf is waiting.</strong>Add your first figure or import a backup.</div>';bindCards($('collectionGrid'));
+ let catalog=db.filter(x=>(`${x.name} ${x.character} ${x.series}`).toLowerCase().includes(($('catalogSearch').value||'').toLowerCase()));
+ $('catalogGrid').innerHTML=catalog.map(card).join('')||'<div class="empty">No matching figures in your local catalog yet.</div>';bindCards($('catalogGrid'));$('catalogCount').textContent=db.length+' local records';
+ let wish=db.filter(x=>x.wishlist);$('wishCount').textContent=wish.length+' wanted';$('wishlistGrid').innerHTML=wish.map(card).join('')||'<div class="empty"><strong>No wishlist figures yet.</strong>Open a catalog entry and add it to your wishlist.</div>';bindCards($('wishlistGrid'));
+ $('marketRows').innerHTML=own.map(x=>`<div class="panel"><div class="rowline"><b>${esc(x.name)}</b><b>${money(+x.market||0)}</b></div><div class="muted" style="font-size:11px">Last checked: ${esc(x.lastChecked||'Not checked')} · ${esc(x.comps||0)} comps</div><button class="secondary" style="margin-top:10px;width:100%" onclick="openDetail('${esc(x.id)}')">Review price</button></div>`).join('')||'<div class="empty">Add owned figures to see price tracking here.</div>';
+}
+function switchTab(tab){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ ['collection','catalog','wishlist','market'].forEach(t=>$(t+'View').classList.toggle('hidden',t!==tab));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('search').addEventListener('input',render);$('catalogSearch').addEventListener('input',render);$('sort').addEventListener('change',render);
+$('officialCatalog').onclick=()=>window.open('https://tamashiiweb.com/item/?br=shfiguarts&ch=dragonball_series&wovn=en','_blank');
+function showModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+$('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+function openDetail(id){
+ const x=db.find(v=>v.id===id);if(!x)return;
+ const sold='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(x.name)+'&LH_Sold=1&LH_Complete=1';
+ const active='https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(x.name);
+ showModal(x.name,`
+ <div class="detailphoto">${x.image?`<img src="${esc(x.image)}" alt="">`:'<div class="placeholder">✦</div>'}</div>
+ <div class="muted" style="font-size:12px;margin-bottom:12px">${esc(x.series)} · ${esc(x.character)} · ${esc(x.year)} · ${esc(x.releaseType)}</div>
+ <div class="detailgrid">
+ <div class="detailstat"><small>Original MSRP</small><b>${money(+x.msrp||0)}</b></div>
+ <div class="detailstat"><small>You paid</small><b>${money(+x.paid||0)}</b></div>
+ <div class="detailstat"><small>Market estimate</small><b>${money(+x.market||0)}</b></div>
+ <div class="detailstat"><small>Gain / loss vs paid</small><b style="color:${(+x.market||0)-(+x.paid||0)>=0?'var(--green)':'var(--red)'}">${money((+x.market||0)-(+x.paid||0))}</b></div>
+ </div>
+ <div class="panel" style="margin-top:12px"><div class="rowline"><span>Figure condition</span><b>${esc(x.condition||'Not set')}</b></div><div class="rowline"><span>Box</span><b>${esc(x.box||'Not set')}</b></div><div class="rowline"><span>Complete</span><b>${x.complete?'Yes':'No / unknown'}</b></div><div class="rowline"><span>Owned</span><b>${x.owned?'Yes':'No'}</b></div><div class="rowline"><span>Last price check</span><b>${esc(x.lastChecked||'Not checked')}</b></div><div class="rowline"><span>Comparable sales</span><b>${esc(x.comps||0)}</b></div></div>
+ <div class="field"><label>Photo URL</label><input id="dImage" value="${esc(x.image||'')}" placeholder="Paste a direct image URL"></div>
+ <div class="field" style="margin-top:9px"><label>Collector notes</label><textarea id="dNotes" rows="3">${esc(x.notes||'')}</textarea></div>
+ <div class="actions"><button class="secondary" onclick="window.open('${sold}','_blank')">Sold listings ↗</button><button class="secondary" onclick="window.open('${active}','_blank')">Active listings ↗</button></div>
+ <div class="panel"><h3>Update market estimate</h3><div class="formgrid">
+ <div class="field"><label>Estimated value ($)</label><input type="number" id="dMarket" value="${esc(x.market??'')}" step=".01"></div>
+ <div class="field"><label>Comparable sold listings</label><input type="number" id="dComps" value="${esc(x.comps??0)}"></div>
+ <div class="field"><label>Last checked</label><input type="date" id="dDate" value="${esc(x.lastChecked||new Date().toISOString().slice(0,10))}"></div>
+ <div class="field"><label>Purchase price ($)</label><input type="number" id="dPaid" value="${esc(x.paid??'')}" step=".01"></div></div>
+ <button class="primary" style="width:100%;margin-top:12px" onclick="saveDetail('${esc(x.id)}')">Save changes</button></div>
+ <div class="actions"><button class="secondary" onclick="toggleOwned('${esc(x.id)}')">${x.owned?'Move to wishlist / catalog':'Mark as owned'}</button><button class="secondary danger" onclick="removeFigure('${esc(x.id)}')">Delete record</button></div>`);
+}
+window.saveDetail=id=>{const x=db.find(v=>v.id===id);if(!x)return;x.image=$('dImage').value.trim();x.notes=$('dNotes').value;x.market=+$('dMarket').value||0;x.comps=+$('dComps').value||0;x.lastChecked=$('dDate').value;x.paid=+$('dPaid').value||0;save();closeModal()};
+window.toggleOwned=id=>{const x=db.find(v=>v.id===id);x.owned=!x.owned;if(x.owned)x.wishlist=false;save();closeModal()};
+window.removeFigure=id=>{if(confirm('Delete this figure record?')){db=db.filter(x=>x.id!==id);save();closeModal()}};
+function addFigure(){
+ showModal('Add a Dragon Ball release',`<form id="addForm" class="formgrid">
+ <div class="field wide"><label>Release name *</label><input name="name" required placeholder="e.g. S.H.Figuarts Son Goku"></div>
+ <div class="field"><label>Character</label><input name="character"></div><div class="field"><label>Series</label><input name="series" value="Dragon Ball"></div>
+ <div class="field"><label>Release year</label><input name="year" type="number" min="1980" max="2100"></div><div class="field"><label>Release type</label><select name="releaseType"><option>Standard</option><option>Tamashii Web Exclusive</option><option>Event Exclusive</option><option>Store Exclusive</option><option>Reissue</option><option>Other</option></select></div>
+ <div class="field"><label>Original MSRP ($)</label><input name="msrp" type="number" step=".01"></div><div class="field"><label>Purchase price ($)</label><input name="paid" type="number" step=".01"></div>
+ <div class="field"><label>Current market estimate ($)</label><input name="market" type="number" step=".01"></div><div class="field"><label>Quantity</label><input name="quantity" type="number" value="1" min="1"></div>
+ <div class="field"><label>Status</label><select name="status"><option value="owned">Owned</option><option value="wishlist">Wishlist</option><option value="catalog">Catalog only</option></select></div><div class="field"><label>Figure condition</label><select name="condition"><option>Mint</option><option>Like new</option><option>Good</option><option>Fair</option><option>Damaged</option><option>Sealed</option><option>Unknown</option></select></div>
+ <div class="field"><label>Box condition</label><input name="box" placeholder="Mint, good, no box…"></div><div class="field"><label>Complete?</label><select name="complete"><option value="yes">Yes</option><option value="no">No / unknown</option></select></div>
+ <div class="field wide"><label>Image URL (optional)</label><input name="image" placeholder="Direct image URL"></div>
+ <div class="field wide"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+ <div class="wide"><button class="primary" style="width:100%">Add release</button></div></form>`);
+ $('addForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),v=Object.fromEntries(f.entries());db.push({id:'fig-'+Date.now(),name:v.name,character:v.character,series:v.series,year:+v.year||'',releaseType:v.releaseType,msrp:+v.msrp||0,paid:+v.paid||0,market:+v.market||0,quantity:+v.quantity||1,owned:v.status==='owned',wishlist:v.status==='wishlist',condition:v.condition,box:v.box,complete:v.complete==='yes',image:v.image,lastChecked:'',comps:0,notes:v.notes});save();closeModal()};
+}
+$('addBtn').onclick=addFigure;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='figuarts-vault-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed))throw Error();if(confirm('Replace your current local data with this backup?')){db=parsed;save();}}catch(err){alert('That backup file could not be read.')}e.target.value=''};
+$('officialCatalog').title='Open TAMASHII WEB official Dragon Ball S.H.Figuarts catalog';
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

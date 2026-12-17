@@ -1,0 +1,9 @@
+{
+  "name": "Figuarts Vault - Dragon Ball Collection",
+  "short_name": "Figuarts Vault",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0e12",
+  "theme_color": "#101116",
+  "description": "Personal Dragon Ball S.H.Figuarts collection tracker"
+}

@@ -4331,6 +4331,53 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4573102595010-1.webp",
+    "images/legacy/4573102595010-2.webp",
+    "images/legacy/4573102595010-3.webp",
+    "images/legacy/4573102595010-4.webp",
+    "images/legacy/4573102595010-5.webp"
+   ],
+   "id": "L-4573102595010",
+   "name": "Android 17 -Event Exclusive Color Edition-",
+   "series": "Dragon Ball Z",
+   "character": "Android 17",
+   "releaseDate": "2020-08",
+   "releaseType": "Event Exclusive",
+   "jan": "4573102595010",
+   "msrpUsd": 50,
+   "aliases": [
+    "Event Exclusive 2020"
+   ],
+   "legacy": true,
+   "year": 2020,
+   "upcoming": false
+  },
+  {
+   "images": [
+    "images/legacy/4573102595027-1.webp",
+    "images/legacy/4573102595027-2.webp",
+    "images/legacy/4573102595027-3.webp",
+    "images/legacy/4573102595027-4.webp",
+    "images/legacy/4573102595027-5.webp",
+    "images/legacy/4573102595027-6.webp"
+   ],
+   "id": "L-4573102595027",
+   "name": "Android 18 -Event Exclusive Color Edition-",
+   "series": "Dragon Ball Z",
+   "character": "Android 18",
+   "releaseDate": "2020-08",
+   "releaseType": "Event Exclusive",
+   "jan": "4573102595027",
+   "msrpUsd": 50,
+   "aliases": [
+    "Event Exclusive 2020"
+   ],
+   "legacy": true,
+   "year": 2020,
+   "upcoming": false
+  },
+  {
    "id": "t13130",
    "tamashiiId": 13130,
    "name": "Captain Ginyu",
@@ -4578,53 +4625,6 @@
    "upcoming": false
   },
   {
-   "images": [
-    "images/legacy/4573102595010-1.webp",
-    "images/legacy/4573102595010-2.webp",
-    "images/legacy/4573102595010-3.webp",
-    "images/legacy/4573102595010-4.webp",
-    "images/legacy/4573102595010-5.webp"
-   ],
-   "id": "L-4573102595010",
-   "name": "Android 17 -Event Exclusive Color Edition-",
-   "series": "Dragon Ball Z",
-   "character": "Android 17",
-   "releaseDate": "2020",
-   "releaseType": "Event Exclusive",
-   "jan": "4573102595010",
-   "msrpUsd": 50,
-   "aliases": [
-    "Event Exclusive 2020"
-   ],
-   "legacy": true,
-   "year": 2020,
-   "upcoming": false
-  },
-  {
-   "images": [
-    "images/legacy/4573102595027-1.webp",
-    "images/legacy/4573102595027-2.webp",
-    "images/legacy/4573102595027-3.webp",
-    "images/legacy/4573102595027-4.webp",
-    "images/legacy/4573102595027-5.webp",
-    "images/legacy/4573102595027-6.webp"
-   ],
-   "id": "L-4573102595027",
-   "name": "Android 18 -Event Exclusive Color Edition-",
-   "series": "Dragon Ball Z",
-   "character": "Android 18",
-   "releaseDate": "2020",
-   "releaseType": "Event Exclusive",
-   "jan": "4573102595027",
-   "msrpUsd": 50,
-   "aliases": [
-    "Event Exclusive 2020"
-   ],
-   "legacy": true,
-   "year": 2020,
-   "upcoming": false
-  },
-  {
    "id": "t12969",
    "tamashiiId": 12969,
    "name": "Bulma -Adventure Begins-",
@@ -4842,7 +4842,7 @@
    "releaseDate": "2019-07",
    "releaseType": "Event Exclusive",
    "jan": "4573102567987",
-   "msrpUsd": 100,
+   "msrpUsd": 55,
    "aliases": [
     "SDCC 2019",
     "Kid Goku",
@@ -6066,6 +6066,33 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4543112976178-1.webp",
+    "images/legacy/4543112976178-2.webp",
+    "images/legacy/4543112976178-3.webp",
+    "images/legacy/4543112976178-4.webp",
+    "images/legacy/4543112976178-5.webp",
+    "images/legacy/4543112976178-6.webp",
+    "images/legacy/4543112976178-7.webp",
+    "images/legacy/4543112976178-8.webp"
+   ],
+   "id": "L-4543112976178",
+   "name": "Golden Frieza (2015 Retail)",
+   "series": "Dragon Ball Z",
+   "character": "Frieza",
+   "releaseDate": "2015-10",
+   "releaseType": "General Retail",
+   "jan": "4543112976178",
+   "msrpUsd": 39.99,
+   "aliases": [
+    "Golden Freeza",
+    "Resurrection F"
+   ],
+   "legacy": true,
+   "year": 2015,
+   "upcoming": false
+  },
+  {
    "id": "t11006",
    "tamashiiId": 11006,
    "name": "Ultimate Son Gohan",
@@ -6108,7 +6135,7 @@
    "releaseDate": "2015-07",
    "releaseType": "Event Exclusive",
    "jan": "4543112956965",
-   "msrpUsd": 150,
+   "msrpUsd": 50,
    "aliases": [
     "SDCC 2015",
     "Comic-Con"
@@ -6193,33 +6220,6 @@
    ],
    "url": "https://tamashiiweb.com/item/10808/?wovn=en",
    "character": "Android 16",
-   "year": 2015,
-   "upcoming": false
-  },
-  {
-   "images": [
-    "images/legacy/4543112976178-1.webp",
-    "images/legacy/4543112976178-2.webp",
-    "images/legacy/4543112976178-3.webp",
-    "images/legacy/4543112976178-4.webp",
-    "images/legacy/4543112976178-5.webp",
-    "images/legacy/4543112976178-6.webp",
-    "images/legacy/4543112976178-7.webp",
-    "images/legacy/4543112976178-8.webp"
-   ],
-   "id": "L-4543112976178",
-   "name": "Golden Frieza (2015 Retail)",
-   "series": "Dragon Ball Z",
-   "character": "Frieza",
-   "releaseDate": "2015",
-   "releaseType": "General Retail",
-   "jan": "4543112976178",
-   "msrpUsd": 39.99,
-   "aliases": [
-    "Golden Freeza",
-    "Resurrection F"
-   ],
-   "legacy": true,
    "year": 2015,
    "upcoming": false
   },

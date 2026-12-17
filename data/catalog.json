@@ -6378,14 +6378,25 @@
    "upcoming": false
   },
   {
-   "images": [],
+   "images": [
+    "images/legacy/4543112708793-1.webp",
+    "images/legacy/4543112708793-2.webp",
+    "images/legacy/4543112708793-3.webp",
+    "images/legacy/4543112708793-4.webp"
+   ],
    "id": "L-4543112708793",
-   "name": "Super Saiyan Son Goku -SDCC 2011 Exclusive-",
+   "name": "Super Saiyan Son Goku -Special Color Edition- (SDCC 2011)",
    "series": "Dragon Ball Z",
    "character": "Son Goku",
-   "releaseDate": "2011",
+   "releaseDate": "2011-07",
    "releaseType": "Event Exclusive",
    "jan": "4543112708793",
+   "msrpUsd": 75,
+   "aliases": [
+    "SDCC 2011",
+    "US Exclusive",
+    "Comic-Con"
+   ],
    "legacy": true,
    "year": 2011,
    "upcoming": false

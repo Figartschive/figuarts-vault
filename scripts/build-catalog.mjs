@@ -227,6 +227,12 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
   console.log(JSON.stringify(r, null, 1)); process.exit(0);
 }
 
+// Confirmed US launch prices (data/us-prices.json) override the yen-converted estimate
+async function applyUsPrices(items) {
+  const us = await readJSON(path.join(ROOT, 'data/us-prices.json'), {});
+  for (const x of items) if (x.tamashiiId && us[x.tamashiiId] != null) x.msrpUsd = us[x.tamashiiId];
+}
+
 // Re-apply data/legacy.json to the existing catalog without crawling (after editing legacy.json)
 if (args.includes('--legacy-only')) {
   const cat = await readJSON(CATALOG, { items: [] });
@@ -239,6 +245,7 @@ if (args.includes('--legacy-only')) {
     x.upcoming = !!x.releaseDate && x.releaseDate > today.slice(0, x.releaseDate.length);
     return x;
   })].sort((a, b) => String(b.releaseDate || '9999').localeCompare(String(a.releaseDate || '9999')) || (b.tamashiiId || 0) - (a.tamashiiId || 0));
+  await applyUsPrices(items);
   await fs.writeFile(CATALOG, JSON.stringify({ ...cat, count: items.length, items }, null, 1));
   console.log(`Applied ${legacy.length} legacy entries → ${items.length} figures`);
   process.exit(0);
@@ -310,6 +317,7 @@ if (args.includes('--legacy-only')) {
   const seen = new Map(); for (const x of out) seen.set(x.name, (seen.get(x.name) || 0) + 1);
   for (const x of out) if (seen.get(x.name) > 1 && x.releaseType !== 'General Retail') x.name += ` (${x.releaseType.replace(/ \(P-Bandai\)/, '')})`;
   out.sort((a, b) => String(b.releaseDate || '9999').localeCompare(String(a.releaseDate || '9999')) || b.tamashiiId - a.tamashiiId);
+  await applyUsPrices(out);
   await fs.mkdir(path.dirname(CATALOG), { recursive: true });
   await fs.writeFile(CATALOG, JSON.stringify({
     updated: today, source: 'Bandai Spirits Tamashii Web (tamashiiweb.com) — official S.H.Figuarts Dragon Ball releases',

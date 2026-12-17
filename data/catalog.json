@@ -943,7 +943,8 @@
    "url": "https://tamashiiweb.com/item/15414/?wovn=en",
    "character": "Shallot",
    "year": 2026,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 90
   },
   {
    "id": "t15413",
@@ -972,7 +973,8 @@
    "url": "https://tamashiiweb.com/item/15413/?wovn=en",
    "character": "Giblet",
    "year": 2026,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 110
   },
   {
    "id": "t15333",
@@ -1056,7 +1058,8 @@
    "url": "https://tamashiiweb.com/item/15368/?wovn=en",
    "character": "Nail",
    "year": 2025,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 80
   },
   {
    "id": "t15272",
@@ -1538,7 +1541,8 @@
    "url": "https://tamashiiweb.com/item/15080/?wovn=en",
    "character": "Medical Machine",
    "year": 2025,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 95
   },
   {
    "id": "t15059",
@@ -1836,7 +1840,8 @@
    "url": "https://tamashiiweb.com/item/14835/?wovn=en",
    "character": "King Cold",
    "year": 2024,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 150
   },
   {
    "id": "t14847",
@@ -3417,7 +3422,8 @@
    "url": "https://tamashiiweb.com/item/13831/?wovn=en",
    "character": "Son Goku",
    "year": 2022,
-   "upcoming": false
+   "upcoming": false,
+   "msrpUsd": 34.99
   },
   {
    "id": "t13830",

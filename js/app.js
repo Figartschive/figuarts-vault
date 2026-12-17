@@ -44,11 +44,11 @@ const ICON = {
 const icon = (k, extra = '') => `<svg viewBox="0 0 24 24" ${extra}>${ICON[k] || ''}</svg>`;
 
 /* ---------- storage ---------- */
-function blankStore() { return { version: 2, items: {}, custom: [], settings: { jpyRate: 150, showPrice: 'value' } }; }
+function blankStore() { return { version: 2, items: {}, custom: [], settings: { jpyRate: 110, rateV2: true, showPrice: 'value' } }; }
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && s.version === 2) { s.items ||= {}; s.custom ||= []; s.settings = { ...blankStore().settings, ...s.settings }; return s; }
+    if (s && s.version === 2) { s.items ||= {}; s.custom ||= []; if (!s.settings?.rateV2) s.settings = { ...s.settings, jpyRate: 110, rateV2: true }; s.settings = { ...blankStore().settings, ...s.settings }; return s; }
   } catch {}
   return blankStore();
 }
@@ -137,7 +137,7 @@ const reissueSoon = x => (x.reissues || []).find(d => d > today().slice(0, d.len
 const isUpcoming = x => x.upcoming || (x.releaseDate && x.releaseDate.length >= 7 && x.releaseDate > today().slice(0, x.releaseDate.length));
 function msrpUsd(x) {
   if (x.msrpUsd != null) return +x.msrpUsd;
-  if (x.priceJpy != null) return Math.round(x.priceJpy / (S.store.settings.jpyRate || 150) * 100) / 100;
+  if (x.priceJpy != null) return Math.max(1, Math.round(x.priceJpy / (S.store.settings.jpyRate || 110))) - 0.01; // US pricing style: $39.99
   return null;
 }
 /* Estimated current value: user override > your own eBay check (price reader) > weekly eBay data > null */
@@ -434,7 +434,7 @@ function viewFigure(id) {
     ...(x.reissues?.length ? [['Re-releases', x.reissues.map(d => (d > today().slice(0, d.length) ? 'Scheduled ' : '') + fmtDate(d)).join(', ')]] : []),
     ['Release type', x.releaseType],
     ...(x.size ? [['Size', x.size]] : []),
-    ['Original price (MSRP)', x.msrpUsd != null ? usd2(x.msrpUsd) : x.priceJpy ? `${usd2(m)}<br><span class="small">converted from the Japanese retail price</span>` : '—'],
+    ['Original price (MSRP)', x.msrpUsd != null ? `${usd2(x.msrpUsd)}<br><span class="small">US launch price</span>` : x.priceJpy ? `≈ ${usd2(m)}<br><span class="small">US estimate from the Japanese price (¥${x.priceJpy.toLocaleString()})</span>` : '—'],
     ...(x.msrpUsdRetail ? [['US retail price', usd2(x.msrpUsdRetail)]] : []),
     ...(x.tamashiiId ? [['Tamashii item no.', '#' + x.tamashiiId]] : []),
     ...(x.jan ? [['JAN / barcode', x.jan]] : []),
@@ -661,8 +661,8 @@ function viewSettings() {
       </details>
     </section>
     <section class="panel"><h2>Currency</h2>
-      <label class="lbl" for="rate">Japanese yen per US dollar (converts Japanese retail prices to USD)</label>
-      <div class="row"><input id="rate" class="field" type="number" min="50" max="400" step="1" value="${esc(s.jpyRate)}"><button class="btn" onclick="S.store.settings.jpyRate=+$('#rate').value||150;save();toast('Saved')">Save</button></div>
+      <label class="lbl" for="rate">Yen per US dollar for estimating US prices. US retail prices usually work out to about ¥110 per $1, higher than the bank exchange rate, so 110 is the default.</label>
+      <div class="row"><input id="rate" class="field" type="number" min="50" max="400" step="1" value="${esc(s.jpyRate)}"><button class="btn" onclick="S.store.settings.jpyRate=+$('#rate').value||110;save();toast('Saved')">Save</button></div>
     </section>
     <section class="panel"><h2>Backup</h2>
       <p class="muted" style="margin-bottom:10px">Your collection is saved on this device only. Back it up to move it to another phone or browser.</p>

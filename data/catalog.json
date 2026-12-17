@@ -6345,6 +6345,26 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4543112632074-1.webp",
+    "images/legacy/4543112632074-2.webp",
+    "images/legacy/4543112632074-3.webp",
+    "images/legacy/4543112632074-4.webp",
+    "images/legacy/4543112632074-5.webp"
+   ],
+   "id": "L-4543112632074",
+   "name": "Super Saiyan 3 Son Goku (2012 Release)",
+   "series": "Dragon Ball Z",
+   "character": "Son Goku",
+   "releaseDate": "2012-03",
+   "releaseType": "General Retail",
+   "jan": "4543112632074",
+   "msrpUsd": 46.99,
+   "legacy": true,
+   "year": 2012,
+   "upcoming": false
+  },
+  {
    "images": [],
    "id": "L-4543112757883",
    "name": "Super Saiyan Son Gohan -Special Color Edition- (SDCC 2012)",
@@ -6355,19 +6375,6 @@
    "jan": "4543112757883",
    "legacy": true,
    "year": 2012,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4543112632074",
-   "name": "Super Saiyan 3 Son Goku (2011)",
-   "series": "Dragon Ball Z",
-   "character": "Son Goku",
-   "releaseDate": "2011",
-   "releaseType": "General Retail",
-   "jan": "4543112632074",
-   "legacy": true,
-   "year": 2011,
    "upcoming": false
   },
   {

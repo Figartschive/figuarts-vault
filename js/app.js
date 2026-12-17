@@ -470,6 +470,7 @@ function viewFigure(id) {
 
         <section class="panel"><h2>Details</h2>
           ${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${a === 'Original price (MSRP)' ? b : esc(b)}</span></div>`).join('')}
+          ${x.legacy ? `<p class="notice" style="margin-top:10px">Bandai's site no longer has a page for this release. Details come from its official JAN barcode and collector records${String(x.releaseDate || '').length <= 4 ? ', and the release year is approximate' : ''}.</p>` : ''}
           ${x.url ? `<a class="btn sm" style="margin-top:12px" href="${esc(x.url)}" target="_blank" rel="noopener">Official product page ${icon('ext', 'style="width:15px;height:15px"')}</a>` : ''}
         </section>
         ${x.description ? `<section class="panel"><h2>About this figure</h2><p class="desc">${esc(x.description)}</p></section>` : ''}
@@ -511,7 +512,7 @@ function saveCopy(id) {
 }
 function ebayQuery(x) {
   // character + subtitle, without the dashes Tamashii uses around subtitles
-  return ('SH Figuarts ' + x.name.replace(/[-–—]+/g, ' ').replace(/\s+/g, ' ')).trim();
+  return ('SH Figuarts ' + x.name.replace(/\s*\([^)]*\)/g, '').replace(/[-–—]+/g, ' ').replace(/\s+/g, ' ')).trim();
 }
 function goBack() { if (sessionStorage.getItem('fv-nav')) history.back(); else location.hash = '#/catalog'; }
 

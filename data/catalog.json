@@ -5156,6 +5156,33 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4549660221630-1.webp",
+    "images/legacy/4549660221630-2.webp",
+    "images/legacy/4549660221630-3.webp",
+    "images/legacy/4549660221630-4.webp",
+    "images/legacy/4549660221630-5.webp",
+    "images/legacy/4549660221630-6.webp"
+   ],
+   "id": "L-4549660221630",
+   "name": "Super Saiyan God Super Saiyan Vegito -Event Exclusive Color Edition- (SDCC 2018)",
+   "series": "Dragon Ball Super",
+   "character": "Vegito",
+   "releaseDate": "2018-07",
+   "releaseType": "Event Exclusive",
+   "jan": "4549660221630",
+   "msrpUsd": 60,
+   "aliases": [
+    "SDCC 2018",
+    "SSGSS",
+    "Super Saiyan Blue",
+    "Comic-Con"
+   ],
+   "legacy": true,
+   "year": 2018,
+   "upcoming": false
+  },
+  {
    "id": "t12445",
    "tamashiiId": 12445,
    "name": "Son Goku -A Saiyan Raised on Earth-",
@@ -5294,19 +5321,6 @@
    ],
    "url": "https://tamashiiweb.com/item/12294/?wovn=en",
    "character": "Son Goku",
-   "year": 2018,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4549660221630",
-   "name": "Super Saiyan God Super Saiyan Vegito -Event Exclusive Color Edition- (SDCC 2018)",
-   "series": "Dragon Ball Super",
-   "character": "Vegito",
-   "releaseDate": "2018",
-   "releaseType": "Event Exclusive",
-   "jan": "4549660221630",
-   "legacy": true,
    "year": 2018,
    "upcoming": false
   },

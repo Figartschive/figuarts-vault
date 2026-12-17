@@ -44,7 +44,7 @@ const ICON = {
 const icon = (k, extra = '') => `<svg viewBox="0 0 24 24" ${extra}>${ICON[k] || ''}</svg>`;
 
 /* ---------- storage ---------- */
-function blankStore() { return { version: 2, items: {}, custom: [], settings: { jpyRate: 150, showPrice: 'value' } }; }
+function blankStore() { return { version: 2, items: {}, custom: [], settings: { showPrice: 'value' } }; }
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
@@ -137,7 +137,12 @@ const reissueSoon = x => (x.reissues || []).find(d => d > today().slice(0, d.len
 const isUpcoming = x => x.upcoming || (x.releaseDate && x.releaseDate.length >= 7 && x.releaseDate > today().slice(0, x.releaseDate.length));
 function msrpUsd(x) {
   if (x.msrpUsd != null) return +x.msrpUsd;
-  if (x.priceJpy != null) return Math.round(x.priceJpy / (S.store.settings.jpyRate || 150) * 100) / 100;
+  // No US price on record: estimate from the Japanese price, shown US-style (e.g. $39.99).
+  // Known US prices work out to about ¥95 (to 2022) / ¥100 (2023+) per $1 of the original pre-tax
+  // launch price, or ¥104 / ¥110 per $1 of the tax-included price on the current Tamashii page.
+  const old = (x.year || 2023) <= 2022;
+  if (x.launchJpy != null) return Math.max(1, Math.round(x.launchJpy / (old ? 95 : 100))) - 0.01;
+  if (x.priceJpy != null) return Math.max(1, Math.round(x.priceJpy / (old ? 104 : 110))) - 0.01;
   return null;
 }
 /* Estimated current value: user override > your own eBay check (price reader) > weekly eBay data > null */
@@ -434,7 +439,7 @@ function viewFigure(id) {
     ...(x.reissues?.length ? [['Re-releases', x.reissues.map(d => (d > today().slice(0, d.length) ? 'Scheduled ' : '') + fmtDate(d)).join(', ')]] : []),
     ['Release type', x.releaseType],
     ...(x.size ? [['Size', x.size]] : []),
-    ['Original price (MSRP)', x.msrpUsd != null ? usd2(x.msrpUsd) : x.priceJpy ? `${usd2(m)}<br><span class="small">converted from the Japanese retail price</span>` : '—'],
+    ['Original price (MSRP)', x.msrpUsd != null ? `${usd2(x.msrpUsd)}<br><span class="small">US launch price</span>` : x.priceJpy ? `≈ ${usd2(m)}<br><span class="small">Estimate: no US price on record (Japanese price ¥${(x.launchJpy ?? x.priceJpy).toLocaleString()}${x.launchJpy != null ? ' before tax' : ''})</span>` : '—'],
     ...(x.msrpUsdRetail ? [['US retail price', usd2(x.msrpUsdRetail)]] : []),
     ...(x.tamashiiId ? [['Tamashii item no.', '#' + x.tamashiiId]] : []),
     ...(x.jan ? [['JAN / barcode', x.jan]] : []),
@@ -659,10 +664,6 @@ function viewSettings() {
         <ol class="desc steps" style="margin-top:8px"><li>On a figure's page, tap <b>eBay sold</b>.</li><li>When the eBay results have loaded, run <b>FV Price</b>. On a phone, tap the address bar, type <b>FV Price</b> and tap the bookmark that appears.</li><li>Check the list. Untick anything that isn't the right figure.</li><li>Tap <b>Save to Figuarts Vault</b>, then <b>Save value</b>.</li></ol>
         <p class="notice">Use Figuarts Vault from your home-screen icon? Your phone keeps that app's data separate from Safari, so use <b>Copy for the home-screen app</b> on eBay instead, then tap <b>Paste price</b> on the figure's page.</p>
       </details>
-    </section>
-    <section class="panel"><h2>Currency</h2>
-      <label class="lbl" for="rate">Japanese yen per US dollar (converts Japanese retail prices to USD)</label>
-      <div class="row"><input id="rate" class="field" type="number" min="50" max="400" step="1" value="${esc(s.jpyRate)}"><button class="btn" onclick="S.store.settings.jpyRate=+$('#rate').value||150;save();toast('Saved')">Save</button></div>
     </section>
     <section class="panel"><h2>Backup</h2>
       <p class="muted" style="margin-bottom:10px">Your collection is saved on this device only. Back it up to move it to another phone or browser.</p>

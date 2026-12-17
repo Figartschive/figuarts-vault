@@ -6077,14 +6077,28 @@
    "upcoming": false
   },
   {
-   "images": [],
+   "images": [
+    "images/legacy/4543112976178-1.webp",
+    "images/legacy/4543112976178-2.webp",
+    "images/legacy/4543112976178-3.webp",
+    "images/legacy/4543112976178-4.webp",
+    "images/legacy/4543112976178-5.webp",
+    "images/legacy/4543112976178-6.webp",
+    "images/legacy/4543112976178-7.webp",
+    "images/legacy/4543112976178-8.webp"
+   ],
    "id": "L-4543112976178",
-   "name": "Golden Frieza (Retail)",
+   "name": "Golden Frieza (2015 Retail)",
    "series": "Dragon Ball Z",
    "character": "Frieza",
    "releaseDate": "2015",
    "releaseType": "General Retail",
    "jan": "4543112976178",
+   "msrpUsd": 39.99,
+   "aliases": [
+    "Golden Freeza",
+    "Resurrection F"
+   ],
    "legacy": true,
    "year": 2015,
    "upcoming": false

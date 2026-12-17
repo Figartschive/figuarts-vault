@@ -229,8 +229,12 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
 
 // Confirmed US launch prices (data/us-prices.json) override the yen-converted estimate
 async function applyUsPrices(items) {
-  const us = await readJSON(path.join(ROOT, 'data/us-prices.json'), {});
-  for (const x of items) if (x.tamashiiId && us[x.tamashiiId] != null) x.msrpUsd = us[x.tamashiiId];
+  const d = await readJSON(path.join(ROOT, 'data/us-prices.json'), {});
+  const us = d.prices || {}, launch = d.launchJpy || {};
+  for (const x of items) {
+    if (x.tamashiiId && us[x.tamashiiId] != null) x.msrpUsd = us[x.tamashiiId];
+    if (x.tamashiiId && launch[x.tamashiiId] != null) x.launchJpy = launch[x.tamashiiId];
+  }
 }
 
 // Re-apply data/legacy.json to the existing catalog without crawling (after editing legacy.json)

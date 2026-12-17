@@ -4580,7 +4580,14 @@
    "upcoming": false
   },
   {
-   "images": [],
+   "images": [
+    "images/legacy/4573102595027-1.webp",
+    "images/legacy/4573102595027-2.webp",
+    "images/legacy/4573102595027-3.webp",
+    "images/legacy/4573102595027-4.webp",
+    "images/legacy/4573102595027-5.webp",
+    "images/legacy/4573102595027-6.webp"
+   ],
    "id": "L-4573102595027",
    "name": "Android 18 -Event Exclusive Color Edition-",
    "series": "Dragon Ball Z",
@@ -4588,6 +4595,10 @@
    "releaseDate": "2020",
    "releaseType": "Event Exclusive",
    "jan": "4573102595027",
+   "msrpUsd": 50,
+   "aliases": [
+    "Event Exclusive 2020"
+   ],
    "legacy": true,
    "year": 2020,
    "upcoming": false

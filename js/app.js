@@ -57,7 +57,7 @@ const entry = id => S.store.items[id] || null;
 function upsert(id, patch) {
   const cur = S.store.items[id] || { owned: false, wishlist: false, qty: 1, paid: null, addedAt: null };
   const next = { ...cur, ...patch };
-  if (!next.owned && !next.wishlist && !next.paid && !next.notes && next.valueOverride == null) delete S.store.items[id];
+  if (!next.owned && !next.wishlist && !next.paid && !next.notes && next.valueOverride == null && !next.ebayCheck) delete S.store.items[id];
   else S.store.items[id] = next;
   save();
 }
@@ -140,11 +140,12 @@ function msrpUsd(x) {
   if (x.priceJpy != null) return Math.round(x.priceJpy / (S.store.settings.jpyRate || 150) * 100) / 100;
   return null;
 }
-/* Estimated current value: user override > eBay sold median > null */
+/* Estimated current value: user override > your own eBay check (price reader) > weekly eBay data > null */
 function marketValue(x) {
   const e = entry(x.id);
   if (e && e.valueOverride != null && e.valueOverride !== '') return { v: +e.valueOverride, src: 'manual' };
   const p = S.prices[x.id];
+  if (e?.ebayCheck?.median != null && !(p?.median != null && (p.updated || '') > (e.ebayCheck.date || ''))) return { v: +e.ebayCheck.median, src: 'check', c: e.ebayCheck };
   if (p && p.median != null) return { v: p.median, src: 'ebay', p };
   return { v: null, src: null };
 }
@@ -426,6 +427,7 @@ function viewFigure(id) {
   const rc = releaseClass(x.releaseType);
   const m = msrpUsd(x);
   const ebayQ = p?.query || ebayQuery(x);
+  const ck = e.ebayCheck, ckHist = e.checkHistory || [];
   const rows = [
     ['Character', x.character], ['Series', x.series],
     ['Release date', (isUpcoming(x) ? 'Scheduled ' : '') + fmtDate(x.releaseDate)],
@@ -456,14 +458,18 @@ function viewFigure(id) {
         <section class="panel valuebox">
           <div class="spread"><h2 style="margin:0">Estimated value</h2>${tr != null ? `<span class="${tr >= 0 ? 'up' : 'down'}" style="font-weight:700">${tr >= 0 ? '▲' : '▼'} ${Math.abs(tr * 100).toFixed(1)}% / 4 wk</span>` : ''}</div>
           <div class="big">${mv.v != null ? usd2(mv.v) : S.pricesMeta.updated ? 'No sales yet' : 'Value pending'}</div>
-          <div class="small">${mv.src === 'manual' ? 'Your own value (set below)' : mv.src === 'ebay' ? `Median of ${p.count} ${p.basis === 'listed' ? 'current eBay Buy It Now listing' : 'eBay sold listing'}${p.count === 1 ? '' : 's'}${p.basis === 'listed' ? ' (asking prices, not sales)' : ' · last 90 days'} · updated ${fmtDate(p.updated || S.pricesMeta.updated)}${p.stale ? ' · no new sales this week' : ''}` : isUpcoming(x) ? 'Not released yet' : S.pricesMeta.updated ? 'No matching eBay sales were found in the last refresh' : 'Weekly eBay values will appear once price updates are switched on. Meanwhile, check eBay below or set your own value in My copy.'}</div>
+          <div class="small">${mv.src === 'manual' ? 'Your own value (set below)' : mv.src === 'check' ? `Middle price of ${ck.count} eBay ${ck.basis === 'listed' ? 'listing' : 'sale'}${ck.count === 1 ? '' : 's'}${ck.basis === 'listed' ? ' (asking prices, not sales)' : ''} you checked ${fmtDate(ck.date)}${ck.d0 && ck.d1 ? ` · sales from ${fmtDate(ck.d0)} to ${fmtDate(ck.d1)}` : ''}` : mv.src === 'ebay' ? `Median of ${p.count} ${p.basis === 'listed' ? 'current eBay Buy It Now listing' : 'eBay sold listing'}${p.count === 1 ? '' : 's'}${p.basis === 'listed' ? ' (asking prices, not sales)' : ' · last 90 days'} · updated ${fmtDate(p.updated || S.pricesMeta.updated)}${p.stale ? ' · no new sales this week' : ''}` : isUpcoming(x) ? 'Not released yet' : S.pricesMeta.updated ? 'No matching eBay sales were found in the last refresh' : 'Tap eBay sold, then use the price reader bookmark to save the middle sold price here. You can also set your own value in My copy.'}</div>
+          ${mv.src === 'check' ? `<div class="minis"><div class="mini"><span>Low</span><b>${usd(ck.low)}</b></div><div class="mini"><span>Middle</span><b>${usd(ck.median)}</b></div><div class="mini"><span>High</span><b>${usd(ck.high)}</b></div></div>` : ''}
+          ${mv.src === 'check' && ckHist.length > 1 ? `<div class="small" style="margin-top:6px">Your price checks</div><div class="chart" id="chart"></div>` : ''}
           ${p && p.count ? `<div class="minis"><div class="mini"><span>Low</span><b>${usd(p.low)}</b></div><div class="mini"><span>Average</span><b>${usd(p.mean)}</b></div><div class="mini"><span>High</span><b>${usd(p.high)}</b></div></div>` : ''}
           ${p?.history?.length > 1 ? `<div class="small" style="margin-top:6px">Weekly median ${p.basis === 'listed' ? 'listed' : 'sold'} price</div><div class="chart" id="chart"></div>` : ''}
           ${p?.recent?.length ? `<details><summary class="small" style="cursor:pointer;margin-top:8px">${p.basis === 'listed' ? 'Current listings' : 'Recent sold listings'} (${p.recent.length})</summary><ul class="sold">${p.recent.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><span><b>${usd2(r.price)}</b><br><span class="small">${esc(r.date ? fmtDate(r.date) : '')}</span></span></li>`).join('')}</ul></details>` : ''}
           <div class="row" style="margin-top:12px;flex-wrap:wrap">
-            <a class="btn sm" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(ebayQ)}&LH_Sold=1&LH_Complete=1&_sacat=0" target="_blank" rel="noopener">eBay sold ${icon('ext', 'style="width:15px;height:15px"')}</a>
+            <a class="btn sm" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(ebayQ)}&LH_Sold=1&LH_Complete=1&_sacat=0" target="_blank" rel="noopener" onclick="rememberCheck('${esc(id)}','${esc(ebayQ)}')">eBay sold ${icon('ext', 'style="width:15px;height:15px"')}</a>
             <a class="btn sm" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(ebayQ)}&_sacat=0" target="_blank" rel="noopener">Buy on eBay ${icon('ext', 'style="width:15px;height:15px"')}</a>
+            <button class="btn sm" onclick="pastePrice('${esc(id)}')">Paste price</button>
           </div>
+          <p class="notice" style="margin-top:8px">${ck ? `Last checked ${fmtDate(ck.date)}. ` : ''}<a href="#/settings" style="color:inherit;text-decoration:underline">How the eBay price reader works</a></p>
         </section>
 
         ${e.owned ? myCopy(x, e) : ''}
@@ -482,7 +488,85 @@ function viewFigure(id) {
     th.onclick = ev => { const i = ev.target.dataset.i; if (i != null) g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' }); };
     g.onscroll = () => { const i = Math.round(g.scrollLeft / g.clientWidth); th.querySelectorAll('img').forEach((im, j) => im.classList.toggle('on', i === j)); };
   }
-  if (p?.history?.length > 1) drawChart($('#chart'), p.history);
+  if (mv.src === 'check') { if (ckHist.length > 1) drawChart($('#chart'), ckHist); }
+  else if (p?.history?.length > 1) drawChart($('#chart'), p.history);
+}
+
+/* ---------- eBay price reader (bookmark) ---------- */
+// Remember which figure the user opened eBay for, so the reader's result lands on it.
+function rememberCheck(id, q) { try { localStorage.setItem('fv-pending', JSON.stringify({ id, q, t: Date.now() })); } catch (_) {} }
+function bookmarkletCode() {
+  const app = location.origin + location.pathname.replace(/index\.html$/, '');
+  const body = fvPriceReader.toString().split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//')).join('\n');
+  // Only % and line breaks need escaping in a javascript: bookmark; keeping the rest readable keeps it short.
+  return 'javascript:' + `(${body})(${JSON.stringify(app)})`.replace(/%/g, '%25').replace(/\n/g, '%0A');
+}
+function copyBookmark() {
+  const code = bookmarkletCode();
+  const done = () => toast('Bookmark code copied');
+  (navigator.clipboard?.writeText(code) || Promise.reject()).then(done, () => { const t = $('#bmcode'); t.hidden = false; t.select(); document.execCommand('copy'); done(); });
+}
+function parseCheck(obj) {
+  const n = k => (obj[k] === '' || obj[k] == null || isNaN(+obj[k])) ? null : Math.round(+obj[k] * 100) / 100;
+  const c = { median: n('m'), low: n('lo'), high: n('hi'), count: Math.max(0, parseInt(obj.n, 10) || 0), basis: obj.b === 'listed' ? 'listed' : 'sold', q: String(obj.q || '').slice(0, 200), d0: /^\d{4}-\d\d-\d\d$/.test(obj.d0) ? obj.d0 : '', d1: /^\d{4}-\d\d-\d\d$/.test(obj.d) ? obj.d : '', date: today() };
+  return c.median != null && c.median > 0 && c.median < 1e6 && c.count > 0 ? c : null;
+}
+function saveCheck(id, c) {
+  const e = entry(id) || {};
+  const hist = (e.checkHistory || []).filter(h => h.date !== c.date).concat({ date: c.date, median: c.median, count: c.count }).slice(-60);
+  upsert(id, { ebayCheck: c, checkHistory: hist });
+}
+// Figure for a reader result: the one eBay was opened from, else the one whose search matches.
+function figureForCheck(q) {
+  let pend = null; try { pend = JSON.parse(localStorage.getItem('fv-pending') || 'null'); } catch (_) {}
+  if (pend && S.byId.has(pend.id) && (pend.q === q || Date.now() - pend.t < 3 * 3600e3)) return S.byId.get(pend.id);
+  const hits = S.catalog.filter(x => norm(ebayQuery(x)) === norm(q) || norm(S.prices[x.id]?.query) === norm(q));
+  return hits.length === 1 ? hits[0] : null;
+}
+function viewApply(params) {
+  tabs('');
+  const c = parseCheck(Object.fromEntries(params));
+  if (!c) { $('#main').innerHTML = `<div class="empty"><b>Nothing to save</b>The price reader didn't send a price. Try it again on the eBay page.</div>`; return; }
+  const pick = params.get('id') && S.byId.get(params.get('id'));
+  const x = pick || figureForCheck(c.q);
+  const what = `${usd2(c.median)} <span class="muted" style="font-size:15px">middle ${c.basis === 'listed' ? 'asking' : 'sold'} price of ${c.count} ${c.basis === 'listed' ? 'listing' : 'sale'}${c.count === 1 ? '' : 's'}</span>`;
+  if (!x) {
+    const qs = [...params].filter(([k]) => k !== 'id').map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const cands = S.catalog.map(f => ({ f, s: words2(c.q).filter(w => words2(f.name + ' ' + f.character).includes(w)).length })).filter(o => o.s).sort((a, b) => b.s - a.s).slice(0, 12);
+    $('#main').innerHTML = `<h1 style="margin-bottom:6px">Which figure is this for?</h1><p class="muted" style="margin-bottom:12px">eBay search: “${esc(c.q)}”</p><div class="big" style="font-size:28px;font-weight:900;margin-bottom:14px">${what}</div>
+      ${cands.length ? cands.map(o => `<a class="kv" style="display:flex" href="#/apply?${qs}&id=${encodeURIComponent(o.f.id)}"><span>${esc(o.f.name)}</span><span class="muted">${esc(String(o.f.year || ''))}</span></a>`).join('') : '<div class="empty">No matching figures. Open the figure in the app and use its eBay sold button, then try again.</div>'}`;
+    return;
+  }
+  const e = entry(x.id) || {};
+  $('#main').innerHTML = `<button class="back" onclick="location.hash='#/figure/${encodeURIComponent(x.id)}'">${icon('back')} Back</button>
+    <section class="panel valuebox"><h2>Save this value?</h2>
+      <div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${x.images?.[0] ? `<img src="${esc(x.images[0])}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px" referrerpolicy="no-referrer">` : ''}<b>${esc(x.name)}</b></div>
+      <div class="big">${usd2(c.median)}</div>
+      <div class="small">Middle ${c.basis === 'listed' ? 'asking' : 'sold'} price of ${c.count} eBay ${c.basis === 'listed' ? 'listing' : 'sale'}${c.count === 1 ? '' : 's'} · range ${usd2(c.low)}–${usd2(c.high)}${c.d0 && c.d1 ? ` · sold ${fmtDate(c.d0)} to ${fmtDate(c.d1)}` : ''}</div>
+      ${c.basis === 'listed' ? '<p class="notice" style="margin-top:8px">These are asking prices from current listings, not sales.</p>' : ''}
+      ${e.ebayCheck ? `<p class="notice" style="margin-top:8px">Replaces your last check: ${usd2(e.ebayCheck.median)} on ${fmtDate(e.ebayCheck.date)}.</p>` : ''}
+      ${e.valueOverride != null && e.valueOverride !== '' ? `<p class="notice" style="margin-top:8px">You've set your own value of ${usd2(e.valueOverride)} for this figure. That still takes priority; clear it in My copy to use this eBay price.</p>` : ''}
+      <button class="btn primary full" style="margin-top:14px" onclick="confirmCheck('${esc(x.id)}')">Save value</button>
+      <a class="btn full" style="margin-top:8px" href="#/figure/${encodeURIComponent(x.id)}">Cancel</a>
+    </section>`;
+  S.pendingCheck = { id: x.id, c };
+}
+const words2 = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 2 && !['figuarts', 'the', 'ver', 'edition', 'color'].includes(w));
+function confirmCheck(id) {
+  const pc = S.pendingCheck; if (!pc || pc.id !== id) return;
+  saveCheck(id, pc.c); S.pendingCheck = null;
+  try { localStorage.removeItem('fv-pending'); } catch (_) {}
+  toast('Value saved'); location.hash = '#/figure/' + encodeURIComponent(id);
+}
+async function pastePrice(id) {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch (_) {}
+  if (!/^FVPRICE:/.test(text.trim())) text = prompt('Paste the code the price reader copied (it starts with FVPRICE):') || '';
+  const m = text.trim().match(/^FVPRICE:(\{.*\})$/s);
+  let obj = null; try { obj = m && JSON.parse(m[1]); } catch (_) {}
+  const c = obj && parseCheck(obj);
+  if (!c) { if (text) toast('That isn\'t a price reader code'); return; }
+  location.hash = '#/apply?' + new URLSearchParams({ ...obj, id }).toString();
 }
 function myCopy(x, e) {
   const q = Math.max(1, +e.qty || 1), v = marketValue(x).v;
@@ -556,9 +640,25 @@ function viewSettings() {
     <section class="panel"><h2>Catalog & prices</h2>
       <div class="kv"><span>Figures in catalog</span><span>${S.catalog.filter(x => !x.custom).length}</span></div>
       <div class="kv"><span>Catalog updated</span><span>${fmtDate(S.meta.updated)}</span></div>
-      <div class="kv"><span>Figures with eBay values</span><span>${Object.values(S.prices).filter(p => p.median != null).length}</span></div>
-      <div class="kv"><span>Prices updated</span><span>${fmtDate(S.pricesMeta.updated)}</span></div>
-      <p class="notice" style="margin-top:8px">Both refresh automatically every week. Only official Bandai Spirits / Tamashii Nations S.H.Figuarts releases are included. Third-party, knock-off and "Demoniacal Fit"-style figures are excluded.</p>
+      <div class="kv"><span>Figures you've price-checked</span><span>${Object.values(S.store.items).filter(e => e.ebayCheck).length}</span></div>
+      ${S.pricesMeta.updated ? `<div class="kv"><span>Weekly eBay values</span><span>${Object.values(S.prices).filter(p => p.median != null).length} · ${fmtDate(S.pricesMeta.updated)}</span></div>` : ''}
+      <p class="notice" style="margin-top:8px">The catalog refreshes automatically every week. Only official Bandai Spirits / Tamashii Nations S.H.Figuarts releases are included. Third-party, knock-off and "Demoniacal Fit"-style figures are excluded.</p>
+    </section>
+    <section class="panel" id="reader"><h2>eBay price reader</h2>
+      <p class="muted" style="margin-bottom:10px">A bookmark that reads the sold prices on the eBay page you're looking at and saves the middle price as the figure's value. No eBay account or sign-up needed.</p>
+      <div class="row" style="flex-wrap:wrap"><button class="btn primary" onclick="copyBookmark()">Copy bookmark code</button><a class="btn" id="bmlink" href="#" onclick="event.preventDefault();toast('Drag this button to your bookmarks bar')">FV Price</a></div>
+      <textarea id="bmcode" class="field" rows="3" hidden readonly style="margin-top:8px;font-size:11px"></textarea>
+      <details style="margin-top:12px" open><summary style="cursor:pointer;font-weight:700">Set it up once</summary>
+        <p class="desc" style="margin-top:8px"><b>iPhone or iPad (Safari)</b></p>
+        <ol class="desc steps"><li>Open this page in <b>Safari</b> (not from the home-screen icon) and tap <b>Copy bookmark code</b>.</li><li>Tap the <b>Share</b> button, then <b>Add Bookmark</b>. Name it <b>FV Price</b> and tap <b>Save</b>.</li><li>Open your bookmarks (the book icon), tap <b>Edit</b>, then tap <b>FV Price</b>.</li><li>Clear the address underneath the name, paste the copied code there, then tap <b>Done</b>.</li></ol>
+        <p class="desc"><b>Android (Chrome)</b></p>
+        <ol class="desc steps"><li>Tap <b>Copy bookmark code</b>.</li><li>Tap <b>⋮</b> then the <b>☆</b> star to bookmark this page, then <b>Edit</b>.</li><li>Change the name to <b>FV Price</b>, replace the URL with the copied code, and go back to save.</li></ol>
+        <p class="desc"><b>Computer</b>: drag the <b>FV Price</b> button above onto your bookmarks bar.</p>
+      </details>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Use it</summary>
+        <ol class="desc steps" style="margin-top:8px"><li>On a figure's page, tap <b>eBay sold</b>.</li><li>When the eBay results have loaded, run <b>FV Price</b>. On a phone, tap the address bar, type <b>FV Price</b> and tap the bookmark that appears.</li><li>Check the list. Untick anything that isn't the right figure.</li><li>Tap <b>Save to Figuarts Vault</b>, then <b>Save value</b>.</li></ol>
+        <p class="notice">Use Figuarts Vault from your home-screen icon? Your phone keeps that app's data separate from Safari, so use <b>Copy for the home-screen app</b> on eBay instead, then tap <b>Paste price</b> on the figure's page.</p>
+      </details>
     </section>
     <section class="panel"><h2>Currency</h2>
       <label class="lbl" for="rate">Japanese yen per US dollar (converts Japanese retail prices to USD)</label>
@@ -584,6 +684,8 @@ function viewSettings() {
     </section>
     <section class="panel"><h2>Reset</h2><button class="btn danger" onclick="if(confirm('Erase your whole collection and wishlist from this device? Back up first if you might want it again.')){S.store=blankStore();S.store.migratedV1=true;save();rebuildCatalog();toast('Collection erased');route()}">Erase collection on this device</button></section>
     <p class="notice">Figuarts Vault is a fan-made tracker and is not affiliated with Bandai Spirits, Tamashii Nations, Toei Animation or eBay. Product names and photos belong to their owners.</p>`;
+  const code = bookmarkletCode();
+  $('#bmlink').setAttribute('href', code); $('#bmcode').value = code;
 }
 function addCustom() {
   const name = $('#cn').value.trim(); if (!name) { toast('Enter a name'); return; }
@@ -630,6 +732,7 @@ function route(keepScroll) {
   else if (view === 'collection') viewCollection(params, 'collection');
   else if (view === 'wishlist') viewCollection(params, 'wishlist');
   else if (view === 'settings') viewSettings();
+  else if (view === 'apply') viewApply(params);
   else viewHome();
   if (!keepScroll) scrollTo(0, 0);
 }

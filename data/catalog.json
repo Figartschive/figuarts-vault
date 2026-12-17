@@ -3870,6 +3870,31 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4573102617279-1.webp",
+    "images/legacy/4573102617279-2.webp",
+    "images/legacy/4573102617279-3.webp",
+    "images/legacy/4573102617279-4.webp",
+    "images/legacy/4573102617279-5.webp",
+    "images/legacy/4573102617279-6.webp"
+   ],
+   "id": "L-4573102617279",
+   "name": "Whis -Event Exclusive Color Edition- (SDCC 2021)",
+   "series": "Dragon Ball Super",
+   "character": "Whis",
+   "releaseDate": "2021-07",
+   "releaseType": "Event Exclusive",
+   "jan": "4573102617279",
+   "msrpUsd": 50,
+   "aliases": [
+    "SDCC 2021",
+    "Comic-Con"
+   ],
+   "legacy": true,
+   "year": 2021,
+   "upcoming": false
+  },
+  {
    "id": "t13505",
    "tamashiiId": 13505,
    "name": "Super Saiyan Full Power Son Goku",
@@ -4071,19 +4096,6 @@
    ],
    "url": "https://tamashiiweb.com/item/13330/?wovn=en",
    "character": "Bardock",
-   "year": 2021,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4573102617279",
-   "name": "Whis -Event Exclusive Color Edition- (SDCC 2021)",
-   "series": "Dragon Ball Super",
-   "character": "Whis",
-   "releaseDate": "2021",
-   "releaseType": "Event Exclusive",
-   "jan": "4573102617279",
-   "legacy": true,
    "year": 2021,
    "upcoming": false
   },

@@ -41,6 +41,11 @@ eBay doesn't allow its sold-listing pages to be scraped, so prices come from eBa
 
 Without keys, the app still works: each figure page links to its eBay sold-listings search, and you can enter your own value under **My copy**.
 
+### eBay price reader (no keys needed)
+**Settings → eBay price reader** gives you a bookmark (`js/price-reader.js`). On a figure's page, tap **eBay sold**, then run the bookmark on the eBay results page in your own browser. It reads the prices shown, skips lots, parts, knock-offs, other versions, non-USD prices and eBay's "fewer words" results, and drops extreme prices. It then shows the listings it used so you can untick any mistakes. **Save to Figuarts Vault** stores the middle price as that figure's value on your device, along with a history of your checks. If you use the app from a home-screen icon, use **Copy** on eBay and **Paste price** in the app instead, because phones keep home-screen apps' data separate from the browser.
+
+Value priority: your own value in **My copy**, then your latest price-reader check, then the weekly eBay value (only if it's newer than your check).
+
 ## Running the scripts locally
 
 ```bash

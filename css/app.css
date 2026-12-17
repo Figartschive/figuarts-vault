@@ -168,3 +168,4 @@ label.lbl{display:block;font-size:12px;font-weight:650;color:var(--text-2);margi
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#f4f4f6;color:#111;padding:10px 16px;border-radius:12px;font-weight:650;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:var(--shadow);max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .notice{font-size:12px;color:var(--text-3);line-height:1.5}
+.steps{white-space:normal;margin:4px 0 10px;padding-left:22px}.steps li{margin:4px 0}

@@ -5690,6 +5690,32 @@
    "upcoming": false
   },
   {
+   "images": [
+    "images/legacy/4549660051909-1.webp",
+    "images/legacy/4549660051909-2.webp",
+    "images/legacy/4549660051909-3.webp",
+    "images/legacy/4549660051909-4.webp",
+    "images/legacy/4549660051909-5.webp",
+    "images/legacy/4549660051909-6.webp"
+   ],
+   "id": "L-4549660051909",
+   "name": "Broly -Premium Color Edition- (SDCC 2016)",
+   "series": "Dragon Ball Z",
+   "character": "Broly",
+   "releaseDate": "2016-07",
+   "releaseType": "Event Exclusive",
+   "jan": "4549660051909",
+   "msrpUsd": 69.99,
+   "aliases": [
+    "SDCC 2016",
+    "US Exclusive",
+    "Comic-Con"
+   ],
+   "legacy": true,
+   "year": 2016,
+   "upcoming": false
+  },
+  {
    "id": "t11245",
    "tamashiiId": 11245,
    "name": "Super Saiyan Trunks",
@@ -5816,19 +5842,6 @@
    ],
    "url": "https://tamashiiweb.com/item/11108/?wovn=en",
    "character": "Trunks",
-   "year": 2016,
-   "upcoming": false
-  },
-  {
-   "images": [],
-   "id": "L-4549660051909",
-   "name": "Broly -Premium Color Edition- (SDCC 2016)",
-   "series": "Dragon Ball Z",
-   "character": "Broly",
-   "releaseDate": "2016",
-   "releaseType": "Event Exclusive",
-   "jan": "4549660051909",
-   "legacy": true,
    "year": 2016,
    "upcoming": false
   },

@@ -1,9 +1,13 @@
 {
   "name": "Figuarts Vault - Dragon Ball Collection",
   "short_name": "Figuarts Vault",
-  "start_url": "./",
+  "start_url": "./#/home",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0e12",
-  "theme_color": "#101116",
-  "description": "Personal Dragon Ball S.H.Figuarts collection tracker"
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "description": "Every official Dragon Ball S.H.Figuarts release: catalog, collection tracker and eBay sold-price values",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }

@@ -1,0 +1,47 @@
+name: Weekly catalog & price update
+
+on:
+  schedule:
+    - cron: '23 14 * * 1'   # every Monday 14:23 UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Re-check every Tamashii product page (slow, ~1 hour)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update catalog from Tamashii Web
+        run: node scripts/build-catalog.mjs ${{ inputs.full && '--full' || '' }}
+
+      - name: Update eBay values
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: node scripts/update-prices.mjs
+
+      - name: Commit changes
+        run: |
+          git config user.name "figuarts-vault-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Weekly data update $(date -u +%F)"
+          git push

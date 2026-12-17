@@ -21,7 +21,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (n, d = 0) => n == null || n === '' || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: d, minimumFractionDigits: d });
 const usd2 = n => usd(n, 2);
-const yen = n => n == null ? '—' : '¥' + Number(n).toLocaleString('en-US');
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = d => {
   if (!d) return 'TBA';
@@ -250,7 +249,7 @@ function card(x) {
     <div class="info">
       <div class="meta">${esc(x.character || x.series || 'Dragon Ball')} · ${x.releaseDate ? esc(String(x.releaseDate).slice(0, 4)) : 'TBA'}</div>
       <div class="name">${esc(x.name)}</div>
-      <div class="price">${mv.v != null ? `<b>${usd(mv.v)}</b>${tr != null ? `<small class="${tr >= 0 ? 'up' : 'down'}">${tr >= 0 ? '▲' : '▼'}${Math.abs(tr * 100).toFixed(0)}%</small>` : '<small>value</small>'}` : `<small>MSRP</small><b>${x.priceJpy ? yen(x.priceJpy) : usd(msrpUsd(x))}</b>`}</div>
+      <div class="price">${mv.v != null ? `<b>${usd(mv.v)}</b>${tr != null ? `<small class="${tr >= 0 ? 'up' : 'down'}">${tr >= 0 ? '▲' : '▼'}${Math.abs(tr * 100).toFixed(0)}%</small>` : '<small>value</small>'}` : `<small>MSRP</small><b>${usd(msrpUsd(x))}</b>`}</div>
     </div></a>`;
 }
 function shelf(title, items, link) {
@@ -433,7 +432,7 @@ function viewFigure(id) {
     ...(x.reissues?.length ? [['Re-releases', x.reissues.map(d => (d > today().slice(0, d.length) ? 'Scheduled ' : '') + fmtDate(d)).join(', ')]] : []),
     ['Release type', x.releaseType],
     ...(x.size ? [['Size', x.size]] : []),
-    ['Original price', x.priceJpy ? `${yen(x.priceJpy)}${x.priceNote ? ' ' + x.priceNote : ''} <span class="small">≈ ${usd(m)}</span>` : x.msrpUsd != null ? usd2(x.msrpUsd) : '—'],
+    ['Original price (MSRP)', x.msrpUsd != null ? usd2(x.msrpUsd) : x.priceJpy ? `${usd2(m)}<br><span class="small">converted from the Japanese retail price</span>` : '—'],
     ...(x.msrpUsdRetail ? [['US retail price', usd2(x.msrpUsdRetail)]] : []),
     ...(x.tamashiiId ? [['Tamashii item no.', '#' + x.tamashiiId]] : []),
     ...(x.jan ? [['JAN / barcode', x.jan]] : []),
@@ -470,7 +469,7 @@ function viewFigure(id) {
         ${e.owned ? myCopy(x, e) : ''}
 
         <section class="panel"><h2>Details</h2>
-          ${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${a === 'Original price' ? b : esc(b)}</span></div>`).join('')}
+          ${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${a === 'Original price (MSRP)' ? b : esc(b)}</span></div>`).join('')}
           ${x.url ? `<a class="btn sm" style="margin-top:12px" href="${esc(x.url)}" target="_blank" rel="noopener">Official product page ${icon('ext', 'style="width:15px;height:15px"')}</a>` : ''}
         </section>
         ${x.description ? `<section class="panel"><h2>About this figure</h2><p class="desc">${esc(x.description)}</p></section>` : ''}
@@ -576,7 +575,7 @@ function viewSettings() {
         <div><label class="lbl" for="cs">Series</label><input id="cs" class="field" list="serieslist"><datalist id="serieslist">${countBy(S.catalog, 'series').map(s => `<option value="${esc(s[0])}">`).join('')}</datalist></div>
         <div><label class="lbl" for="cd2">Release date</label><input id="cd2" class="field" type="date"></div>
         <div><label class="lbl" for="ct">Release type</label><select id="ct" class="field">${['General Retail', 'Tamashii Web Shop / Premium Bandai', 'Event Exclusive', 'Store Exclusive'].map(o => `<option>${o}</option>`).join('')}</select></div>
-        <div><label class="lbl" for="cy">Retail price (¥)</label><input id="cy" class="field" type="number" min="0"></div>
+        <div><label class="lbl" for="cy">Retail price ($)</label><input id="cy" class="field" type="number" min="0" step=".01"></div>
         <div><label class="lbl" for="ci">Photo URL</label><input id="ci" class="field" type="url" placeholder="https://"></div>
       </div>
       <button class="btn primary full" style="margin-top:12px" onclick="addCustom()">Add figure</button>
@@ -588,7 +587,7 @@ function viewSettings() {
 function addCustom() {
   const name = $('#cn').value.trim(); if (!name) { toast('Enter a name'); return; }
   const d = $('#cd2').value;
-  const c = { id: 'custom-' + slug(name) + '-' + Date.now().toString(36), custom: true, name, character: $('#cc').value.trim(), series: $('#cs').value.trim(), releaseDate: d || null, year: d ? +d.slice(0, 4) : null, releaseType: $('#ct').value, priceJpy: $('#cy').value ? +$('#cy').value : null, images: $('#ci').value ? [$('#ci').value.trim()] : [] };
+  const c = { id: 'custom-' + slug(name) + '-' + Date.now().toString(36), custom: true, name, character: $('#cc').value.trim(), series: $('#cs').value.trim(), releaseDate: d || null, year: d ? +d.slice(0, 4) : null, releaseType: $('#ct').value, msrpUsd: $('#cy').value ? +$('#cy').value : null, images: $('#ci').value ? [$('#ci').value.trim()] : [] };
   S.store.custom.push(c); save(); rebuildCatalog(); toast('Figure added'); location.hash = '#/figure/' + encodeURIComponent(c.id);
 }
 function delCustom(id) {

@@ -62,17 +62,19 @@ const words = s => String(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z
 const JUNK = /\b(lot|bundle|custom|ko|k\.o\.?|fake|bootleg|replica|knock ?off|unofficial|demoniacal|dasin|great ?toys|gt model|kong ?studio|kid ?nation|3d ?print|recast|repaint|parts? only|head only|heads only|hands? only|box only|empty box|no figure|stand only|effects? only|accessor(y|ies) only|figuarts ?zero|figuarts ?mini|ichiban|banpresto|grandista|solid edge|dxf|funko|lego|keychain|poster|manual only|read description)\b/i;
 const EXCL = /\b(sdcc|nycc|comic ?con|event exclusive|exclusive color|event color|tamashii nations? ?20\d\d|tnt|premium color|limited color)\b/i;
 
+// Parenthetical notes like "(2012 Release)" or "(SDCC 2019)" aren't reliably in listing titles
+const baseName = x => x.ebayName || x.name.replace(/\s*\([^)]*\)/g, '').trim();
 function queryFor(x) {
   // e.g. "S.H.Figuarts Son Goku A Saiyan Raised on Earth"
-  return 'S.H.Figuarts ' + x.name.replace(/[-–—〈〉()"]/g, ' ').replace(/\s+/g, ' ').trim();
+  return 'S.H.Figuarts ' + baseName(x).replace(/[-–—〈〉()"]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function matches(x, title) {
   const t = String(title).toLowerCase();
   if (!/figuarts|s\.?\s?h\.?\s?f\b|shf\b/.test(t)) return false;
   if (JUNK.test(t)) return false;
-  const isExcl = /event|exclusive|store|limited|nations/i.test(x.releaseType || '') || EXCL.test(x.name);
+  const isExcl = /event|exclusive|store|limited|nations/i.test(x.releaseType || '') || EXCL.test(x.name) || /sdcc|event|exclusive/i.test(x.name);
   if (!isExcl && EXCL.test(t)) return false;
-  const want = [...new Set(words(x.name))];
+  const want = [...new Set(words(baseName(x)))];
   if (!want.length) return false;
   const tw = new Set(words(t));
   const hit = want.filter(w => tw.has(w) || (w.length > 4 && t.includes(w))).length;

@@ -227,6 +227,23 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
   console.log(JSON.stringify(r, null, 1)); process.exit(0);
 }
 
+// Re-apply data/legacy.json to the existing catalog without crawling (after editing legacy.json)
+if (args.includes('--legacy-only')) {
+  const cat = await readJSON(CATALOG, { items: [] });
+  const legacy = (await readJSON(path.join(ROOT, 'data/legacy.json'), { items: [] })).items || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const items = [...cat.items.filter(x => !x.legacy), ...legacy.map(l => {
+    const x = { images: [], ...l, legacy: true };
+    x.character ||= character(x); x.series ||= guessSeries(x);
+    x.year = x.releaseDate ? +x.releaseDate.slice(0, 4) : null;
+    x.upcoming = !!x.releaseDate && x.releaseDate > today.slice(0, x.releaseDate.length);
+    return x;
+  })].sort((a, b) => String(b.releaseDate || '9999').localeCompare(String(a.releaseDate || '9999')) || (b.tamashiiId || 0) - (a.tamashiiId || 0));
+  await fs.writeFile(CATALOG, JSON.stringify({ ...cat, count: items.length, items }, null, 1));
+  console.log(`Applied ${legacy.length} legacy entries → ${items.length} figures`);
+  process.exit(0);
+}
+
 (async () => {
   const old = await readJSON(CATALOG, { items: [] });
   const scan = await readJSON(SCAN, { checked: {} }); // id -> 1 (Dragon Ball SHF) | 0 (other)

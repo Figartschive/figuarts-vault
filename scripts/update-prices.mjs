@@ -47,7 +47,7 @@ async function token(scope) {
 }
 async function call(url, tok, tries = 3) {
   for (let i = 1; ; i++) {
-    const r = await fetch(url, { headers: { authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US', accept: 'application/json' } });
+    const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US', accept: 'application/json' } });
     if (r.ok) return r.json();
     if (r.status === 403 || r.status === 401) return { denied: true, status: r.status };
     if (i >= tries) { console.warn(`  ! ${r.status} ${url}`); return null; }

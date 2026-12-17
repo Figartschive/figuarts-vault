@@ -1,0 +1,22 @@
+{
+  "_note": "Official S.H.Figuarts Dragon Ball releases that no longer have a page on tamashiiweb.com (mostly San Diego Comic-Con / event exclusives and early retail figures). Each entry's JAN is a Bandai barcode (prefix 4543112 / 4549660 / 4573102). Release years are approximate. Merged into catalog.json by scripts/build-catalog.mjs; add more here as needed.",
+  "items": [
+    { "id": "L-4543112632074", "name": "Super Saiyan 3 Son Goku (2011)", "series": "Dragon Ball Z", "character": "Son Goku", "releaseDate": "2011", "releaseType": "General Retail", "jan": "4543112632074" },
+    { "id": "L-4543112708793", "name": "Super Saiyan Son Goku -SDCC 2011 Exclusive-", "series": "Dragon Ball Z", "character": "Son Goku", "releaseDate": "2011", "releaseType": "Event Exclusive", "jan": "4543112708793" },
+    { "id": "L-4543112757883", "name": "Super Saiyan Son Gohan -Special Color Edition- (SDCC 2012)", "series": "Dragon Ball Z", "character": "Son Gohan", "releaseDate": "2012", "releaseType": "Event Exclusive", "jan": "4543112757883" },
+    { "id": "L-4543112819741", "name": "Piccolo -SDCC 2013 Exclusive-", "series": "Dragon Ball Z", "character": "Piccolo", "releaseDate": "2013", "releaseType": "Event Exclusive", "jan": "4543112819741" },
+    { "id": "L-4543112896957", "name": "Vegeta -Original Animation Colors- (SDCC 2014)", "series": "Dragon Ball Z", "character": "Vegeta", "releaseDate": "2014", "releaseType": "Event Exclusive", "jan": "4543112896957" },
+    { "id": "L-4543112956965", "name": "Son Goku -Frieza Saga Ver.- (SDCC 2015)", "series": "Dragon Ball Z", "character": "Son Goku", "releaseDate": "2015", "releaseType": "Event Exclusive", "jan": "4543112956965" },
+    { "id": "L-4543112976178", "name": "Golden Frieza (Retail)", "series": "Dragon Ball Z", "character": "Frieza", "releaseDate": "2015", "releaseType": "General Retail", "jan": "4543112976178" },
+    { "id": "L-4549660051909", "name": "Broly -Premium Color Edition- (SDCC 2016)", "series": "Dragon Ball Z", "character": "Broly", "releaseDate": "2016", "releaseType": "Event Exclusive", "jan": "4549660051909" },
+    { "id": "L-4549660221630", "name": "Super Saiyan God Super Saiyan Vegito -Event Exclusive Color Edition- (SDCC 2018)", "series": "Dragon Ball Super", "character": "Vegito", "releaseDate": "2018", "releaseType": "Event Exclusive", "jan": "4549660221630" },
+    { "id": "L-4573102567970", "name": "Goku Black -Super Saiyan Rosé- (SDCC 2019 Exclusive)", "series": "Dragon Ball Super", "character": "Goku Black", "releaseDate": "2019", "releaseType": "Event Exclusive", "jan": "4573102567970" },
+    { "id": "L-4573102568007", "name": "Ultimate Son Gohan -Event Exclusive Color Edition- (SDCC 2019)", "series": "Dragon Ball Z", "character": "Son Gohan", "releaseDate": "2019", "releaseType": "Event Exclusive", "jan": "4573102568007" },
+    { "id": "L-4573102567987", "name": "Son Goku -Kid Era- -Event Exclusive Color Edition- (SDCC 2019)", "series": "Dragon Ball", "character": "Son Goku", "releaseDate": "2019", "releaseType": "Event Exclusive", "jan": "4573102567987" },
+    { "id": "L-4573102567994", "name": "Golden Frieza -Event Exclusive Color Edition- (SDCC 2019)", "series": "Dragon Ball Z", "character": "Frieza", "releaseDate": "2019", "releaseType": "Event Exclusive", "jan": "4573102567994" },
+    { "id": "L-4573102595010", "name": "Android 17 -Event Exclusive Color Edition-", "series": "Dragon Ball Z", "character": "Android 17", "releaseDate": "2020", "releaseType": "Event Exclusive", "jan": "4573102595010" },
+    { "id": "L-4573102595027", "name": "Android 18 -Event Exclusive Color Edition-", "series": "Dragon Ball Z", "character": "Android 18", "releaseDate": "2020", "releaseType": "Event Exclusive", "jan": "4573102595027" },
+    { "id": "L-4573102617279", "name": "Whis -Event Exclusive Color Edition- (SDCC 2021)", "series": "Dragon Ball Super", "character": "Whis", "releaseDate": "2021", "releaseType": "Event Exclusive", "jan": "4573102617279" },
+    { "id": "L-4573102617286", "name": "Nappa -Event Exclusive Color Edition-", "series": "Dragon Ball Z", "character": "Nappa", "releaseDate": "2021", "releaseType": "Event Exclusive", "jan": "4573102617286", "aliases": ["SDCC 2021"] }
+  ]
+}

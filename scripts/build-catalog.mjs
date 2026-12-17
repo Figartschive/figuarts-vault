@@ -34,7 +34,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url, { json = false, tries = 4 } = {}) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.8,ja;q=0.6' } });
+      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.8,ja;q=0.6' } });
       if (r.status === 404) return null;
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return json ? await r.json() : await r.text();
@@ -70,13 +70,15 @@ const SERIES = {
   'dragonball': 'Dragon Ball', 'dragonball_series': 'Dragon Ball', 'dragonball-z': 'Dragon Ball Z', 'dragonball_gt': 'Dragon Ball GT',
   'dragonball_super': 'Dragon Ball Super', 'dragonball_super_sh': 'Dragon Ball Super: Super Hero',
   'dragonball_super_bro': 'Dragon Ball Super: Broly', 'dragonball_daima': 'Dragon Ball DAIMA',
-  'dragonball_super_beerus': 'Dragon Ball Super (Beerus)', 'dragonball_kai': 'Dragon Ball Z Kai',
+  'dragonball_super_beerus': 'Dragon Ball Super', 'dragonball_kai': 'Dragon Ball Z Kai',
 };
 
 function parseItem(id, h) {
   const brandHref = (h.match(/productMain__brand"><a href="\/item_brand\/([^/"?]+)/) || [])[1] || '';
   const infoBlock = between(h, 'class="productInfoList"', '</dl>');
-  const charHref = [...infoBlock.matchAll(/href="\/item_character\/([^/"?]+)/g)].map(m => m[1]);
+  // Series: the info table on newer pages, the "character" breadcrumb trail on older ones
+  const crumbs = [...h.matchAll(/<ol itemscope[^>]*BreadcrumbList[^>]*>([\s\S]*?)<\/ol>/g)].map(m => m[1]).join(' ');
+  const charHref = [...(infoBlock + ' ' + crumbs).matchAll(/href="\/item_character\/([^/"?]+)/g)].map(m => m[1]);
   const nameRaw = between(h, 'productMain__name">', '</span>');
   const nameJa = wovnSrc(nameRaw);
   let name = decode(nameRaw).replace(/^S\.?H\.?\s?Figuarts\s+/i, '');
@@ -87,7 +89,8 @@ function parseItem(id, h) {
   const brandAlt = (h.match(/productMain__brand">[\s\S]*?alt="([^"]*)"/) || [])[1] || '';
   const caption = (h.match(/data-caption="([^"]*)"/) || [])[1] || '';
   const isSHF = brandHref === 'shfiguarts' || (!brandHref && /^S\.H\.Figuarts$/i.test(brandAlt));
-  const seriesCode = charHref.find(c => /dragon_?ball/i.test(c));
+  const dbCodes = charHref.filter(c => /dragon_?ball/i.test(c));
+  const seriesCode = dbCodes.find(c => c !== 'dragonball_series') || dbCodes[0];
   const isDB = !!seriesCode || /ドラゴンボール|DRAGON BALL/i.test(caption);
   const info = infoBlock;
   const dd = label => { const m = info.match(new RegExp(`<dt>(?:<!--wovn-src:\\s*)?\\s*${label}[\\s\\S]*?</dt>\\s*<dd[^>]*>([\\s\\S]*?)</dd>`)); return m ? m[1] : ''; };
@@ -110,7 +113,7 @@ function parseItem(id, h) {
     isSHF, isDB, keep: isSHF && isDB,
     item: {
       id: 't' + id, tamashiiId: +id, name, nameJa,
-      series: SERIES[seriesCode] || (seriesCode ? 'Dragon Ball' : guessSeries(caption)),
+      series: seriesCode && seriesCode !== 'dragonball_series' && SERIES[seriesCode] ? SERIES[seriesCode] : null, // filled in later if generic
       releaseDate: initial || times[0] || null,
       reissues: initial && times[0] && times[0] !== initial ? [times[0]] : [],
       releaseType: TYPE[catJa] || (catJa ? 'Limited Edition' : 'General Retail'),
@@ -128,12 +131,14 @@ function jaDate(s) {
   if (!m) return null;
   return [m[1], m[2]?.padStart(2, '0'), m[3]?.padStart(2, '0')].filter(Boolean).join('-');
 }
-function guessSeries(c) {
-  if (/超|SUPER/i.test(c)) return 'Dragon Ball Super';
-  if (/GT/.test(c)) return 'Dragon Ball GT';
-  if (/DAIMA/i.test(c)) return 'Dragon Ball DAIMA';
-  if (/Z/.test(c)) return 'Dragon Ball Z';
-  return 'Dragon Ball';
+function guessSeries(x) {
+  const s = `${x.name} ${x.nameJa}`;
+  if (/DAIMA|ダイマ/i.test(s)) return 'Dragon Ball DAIMA';
+  if (/super hero|スーパーヒーロー|gamma|ガンマ|orange piccolo|オレンジピッコロ|cell max|セルマックス|hedo|ヘド/i.test(s)) return 'Dragon Ball Super: Super Hero';
+  if (/beerus|ビルス|whis|ウイス|black|ブラック|zamasu|ザマス|jiren|ジレン|\bhit\b|ヒット|toppo|トッポ|dyspo|ディスポ|kale|ケール|caulifla|カリフラ|kefla|ケフラ|cabba|キャベ|golden|ゴールデン|god|ゴッド|ssgss|blue|ブルー|ultra instinct|身勝手|ultra ego|我儘|granolah|グラノラ|moro|モロ|champa|シャンパ|vados|ヴァドス|goku black|super saiyan rosé|超(?!サイヤ人[234]?$)|resurrection|復活|tournament of power|力の大会/i.test(s)) return 'Dragon Ball Super';
+  if (/\bgt\b|super saiyan 4|超サイヤ人4|baby|ベビー|omega shenron|一星龍|super 17|超17号|pan.*gt|goku jr|悟空ジュニア/i.test(s)) return 'Dragon Ball GT';
+  if (/kid|少年期|幼年期|adventure|大冒険|red ribbon|レッドリボン|tao pai pai|桃白白|great demon king|ピッコロ大魔王|king piccolo|arale|アラレ|bulma's (motor|bike)|ブルマのバイク|kintoun|筋斗雲|tournament|天下一|shenron|神龍|oolong|ウーロン|puar|プーアル|launch|ランチ|yamcha -|master roshi|亀仙人|chi-?chi|チチ/i.test(s)) return 'Dragon Ball';
+  return 'Dragon Ball Z';
 }
 
 /* ---------- character tagging (for browse-by-character) ---------- */
@@ -148,7 +153,7 @@ const CHARACTERS = [
   ['Mr. Satan', /satan|サタン/i], ['Majin Buu', /\bbuu\b|ブウ/i], ['Dabura', /dabura|ダーブラ/i], ['Babidi', /babidi|バビディ/i],
   ['Frieza', /frieza|freeza|フリーザ/i], ['Cooler', /cooler|クウラ/i], ['King Cold', /king cold|コルド/i],
   ['Cell', /\bcell\b|セル(?!フ)/i], ['Android 16', /android ?16|人造人間16号/i], ['Android 17', /android ?17|人造人間17号/i],
-  ['Android 18', /android ?18|人造人間18号/i], ['Android 19', /android ?19|人造人間19号/i], ['Android 20 (Dr. Gero)', /android ?20|gero|ゲロ/i],
+  ['Android 18', /android ?18|人造人間18号/i], ['Android 19', /android ?19|人造人間19号/i], ['Android 21', /android ?(no\.? ?)?21|21号/i], ['Android 20 (Dr. Gero)', /android ?20|gero|ゲロ/i],
   ['Gamma 1 & 2', /gamma|ガンマ/i], ['Dr. Hedo', /hedo|ヘド/i], ['Ginyu Force', /ginyu|guldo|jeice|recoome|burter|ギニュー|グルド|ジース|リクーム|バータ/i],
   ['Zarbon', /zarbon|ザーボン/i], ['Dodoria', /dodoria|ドドリア/i], ['Beerus', /beerus|ビルス/i], ['Whis', /whis|ウイス/i],
   ['Jiren', /jiren|ジレン/i], ['Hit', /\bhit\b|ヒット/i], ['Zamasu', /zamasu|ザマス/i], ['Kale', /kale|ケール/i], ['Caulifla', /caulifla|カリフラ/i],
@@ -225,7 +230,7 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
 (async () => {
   const old = await readJSON(CATALOG, { items: [] });
   const scan = await readJSON(SCAN, { checked: {} }); // id -> 1 (Dragon Ball SHF) | 0 (other)
-  const oldById = new Map((old.items || []).map(x => [String(x.tamashiiId), x]));
+  const oldById = new Map((old.items || []).filter(x => x.tamashiiId && !x.legacy).map(x => [String(x.tamashiiId), x]));
   console.log('Fetching product lists…');
   const [api, sm] = await Promise.all([apiIds(), sitemapIds()]);
   console.log(`  API: ${api.size} Dragon Ball S.H.Figuarts ids · sitemap: ${sm.size} product pages`);
@@ -254,7 +259,8 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
   }));
 
   // merge re-release pages into the original release
-  const items = [...found.values()].map(x => ({ ...x, name: titleCase(x.name) }));
+  const OVR = await readJSON(path.join(ROOT, 'data/name-overrides.json'), {});
+  const items = [...found.values()].map(x => ({ ...x, name: OVR[x.tamashiiId] || titleCase(x.name || x.nameJa) }));
   const byJa = new Map();
   items.sort((a, b) => String(a.releaseDate || '9999').localeCompare(String(b.releaseDate || '9999')) || a.tamashiiId - b.tamashiiId);
   const out = [];
@@ -271,14 +277,21 @@ if (args[0] === '--parse') { // debug: node scripts/build-catalog.mjs --parse pa
     byJa.set(key, x);
     out.push(x);
   }
+  // Official releases with no Tamashii page any more (see data/legacy.json)
+  const legacy = (await readJSON(path.join(ROOT, 'data/legacy.json'), { items: [] })).items || [];
+  for (const l of legacy) out.push({ images: [], ...l, legacy: true });
   const today = new Date().toISOString().slice(0, 10);
   for (const x of out) {
-    x.character = character(x);
+    x.character ||= character(x);
+    x.series ||= guessSeries(x);
     x.year = x.releaseDate ? +x.releaseDate.slice(0, 4) : null;
     x.upcoming = !!x.releaseDate && x.releaseDate > today.slice(0, x.releaseDate.length);
     if (x.reissues && !x.reissues.length) delete x.reissues;
     delete x.resale;
   }
+  // Same name, different release (e.g. Tamashii Web Shop vs event) → say which one
+  const seen = new Map(); for (const x of out) seen.set(x.name, (seen.get(x.name) || 0) + 1);
+  for (const x of out) if (seen.get(x.name) > 1 && x.releaseType !== 'General Retail') x.name += ` (${x.releaseType.replace(/ \(P-Bandai\)/, '')})`;
   out.sort((a, b) => String(b.releaseDate || '9999').localeCompare(String(a.releaseDate || '9999')) || b.tamashiiId - a.tamashiiId);
   await fs.mkdir(path.dirname(CATALOG), { recursive: true });
   await fs.writeFile(CATALOG, JSON.stringify({

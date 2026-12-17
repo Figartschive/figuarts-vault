@@ -166,7 +166,7 @@ function releaseClass(t = '') {
 
 /* ---------- collection math ---------- */
 function collectionStats() {
-  let value = 0, paid = 0, msrp = 0, count = 0, unique = 0, unpriced = 0, paidKnown = 0, valueOfPaid = 0;
+  let msrpKnown = 0, value = 0, paid = 0, msrp = 0, count = 0, unique = 0, unpriced = 0, paidKnown = 0, valueOfPaid = 0;
   for (const [id, e] of Object.entries(S.store.items)) {
     if (!e.owned) continue;
     const x = S.byId.get(id); if (!x) continue;
@@ -175,9 +175,9 @@ function collectionStats() {
     const mv = marketValue(x).v;
     if (mv != null) value += mv * q; else unpriced++;
     if (e.paid != null && e.paid !== '') { paid += +e.paid * q; paidKnown++; if (mv != null) valueOfPaid += mv * q; }
-    const m = msrpUsd(x); if (m != null) msrp += m * q;
+    const m = msrpUsd(x); if (m != null) { msrp += m * q; msrpKnown++; }
   }
-  return { value, paid, msrp, count, unique, unpriced, gain: valueOfPaid - paid, paidKnown };
+  return { msrpKnown, value, paid, msrp, count, unique, unpriced, gain: valueOfPaid - paid, paidKnown };
 }
 const owned = () => S.catalog.filter(x => entry(x.id)?.owned);
 const wished = () => S.catalog.filter(x => entry(x.id)?.wishlist && !entry(x.id)?.owned);
@@ -229,7 +229,11 @@ function badge(x) {
   return b.slice(0, 2).map(([c, t], i) => `<span class="badge ${c} ${i ? 'badge2' : ''}">${esc(t)}</span>`).join('');
 }
 function shortType(t) {
-  return t.replace(/Tamashii Web Shop|Premium Bandai/i, 'P-Bandai').replace(/Exclusive/i, 'Excl.').replace(/Event Exclusive/i, 'Event');
+  if (/web shop|premium bandai|p-bandai/i.test(t)) return 'P-Bandai';
+  if (/nations/i.test(t)) return 'Tamashii Nations';
+  if (/store/i.test(t)) return 'Tamashii Store';
+  if (/event/i.test(t)) return 'Event Excl.';
+  return t.replace(/Limited Edition/i, 'Limited');
 }
 function card(x) {
   const e = entry(x.id) || {};
@@ -277,9 +281,9 @@ function viewHome() {
       <div class="value">${usd(st.value)}</div>
       <div class="sub">${st.count} figure${st.count === 1 ? '' : 's'} · ${st.unique} unique${st.unpriced ? ` · ${st.unpriced} without a price yet` : ''}</div>
       <div class="stats">
-        <div class="stat"><span>Paid</span><b>${usd(st.paid)}</b></div>
+        <div class="stat"><span>Paid</span><b>${st.paidKnown ? usd(st.paid) : '—'}</b></div>
         <div class="stat"><span>Gain / loss</span><b class="${st.gain >= 0 ? 'up' : 'down'}">${st.paidKnown ? (st.gain >= 0 ? '+' : '−') + usd(Math.abs(st.gain)) : '—'}</b>${pct != null ? `<small class="${pct >= 0 ? 'up' : 'down'}">${(pct * 100).toFixed(1)}%</small>` : ''}</div>
-        <div class="stat"><span>Retail (MSRP)</span><b>${usd(st.msrp)}</b></div>
+        <div class="stat"><span>Retail (MSRP)</span><b>${st.msrpKnown ? usd(st.msrp) : '—'}</b></div>
       </div>
     </section>
     <div class="tiles">
@@ -293,7 +297,7 @@ function viewHome() {
     ${shelf('Most valuable in my vault', mine, '#/collection?sort=value')}
     ${shelf('Rising in value', movers, '#/catalog?sort=value')}
     <div class="section-head"><h2>Browse by series</h2></div>
-    <div class="chips">${series.map(([s, n]) => `<a class="chip" href="#/catalog?series=${encodeURIComponent(s)}">${esc(s)}<span class="n">${n}</span></a>`).join('')}</div>
+    <div class="chips">${series.map(([s, n]) => { const o = S.catalog.filter(x => x.series === s && entry(x.id)?.owned).length; return `<a class="chip" href="#/catalog?series=${encodeURIComponent(s)}">${esc(s)}<span class="n">${o ? o + '/' : ''}${n}</span></a>`; }).join('')}</div>
     <div class="section-head"><h2>Browse by character</h2></div>
     <div class="chips" style="flex-wrap:wrap">${chars.map(([s, n]) => `<a class="chip" href="#/catalog?q=${encodeURIComponent(s)}">${esc(s)}<span class="n">${n}</span></a>`).join('')}</div>
     <p class="notice" style="margin-top:24px">Catalog: official Bandai Spirits / Tamashii Nations S.H.Figuarts Dragon Ball releases${S.meta.updated ? `, updated ${fmtDate(S.meta.updated)}` : ''}. Values: ${S.pricesMeta.source ? esc(S.pricesMeta.source) : 'median of recent eBay sold listings'}${S.pricesMeta.updated ? `, updated ${fmtDate(S.pricesMeta.updated)}` : ''}. They are estimates, not appraisals.</p>`;
@@ -302,7 +306,8 @@ function countBy(arr, k) {
   const m = new Map(); for (const x of arr) if (x[k]) m.set(x[k], (m.get(x[k]) || 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1]);
 }
-const byDate = dir => (a, b) => (String(a.releaseDate || '9999').localeCompare(String(b.releaseDate || '9999'))) * -dir || a.name.localeCompare(b.name);
+// dir 1 = oldest first, -1 = newest first (undated / TBA counts as newest)
+const byDate = dir => (a, b) => (String(a.releaseDate || '9999').localeCompare(String(b.releaseDate || '9999'))) * dir || a.name.localeCompare(b.name);
 function sorter(k) {
   return {
     newest: byDate(-1), oldest: byDate(1),
@@ -384,9 +389,9 @@ function viewCollection(params, mode = 'collection') {
       <div class="label">Estimated value</div><div class="value">${usd(st.value)}</div>
       <div class="sub">${st.count} figures · ${st.unique} unique${st.unpriced ? ` · ${st.unpriced} unpriced (not counted)` : ''}</div>
       <div class="stats">
-        <div class="stat"><span>Total paid</span><b>${usd(st.paid)}</b></div>
+        <div class="stat"><span>Total paid</span><b>${st.paidKnown ? usd(st.paid) : '—'}</b></div>
         <div class="stat"><span>Gain / loss</span><b class="${st.gain >= 0 ? 'up' : 'down'}">${st.paidKnown ? (st.gain >= 0 ? '+' : '−') + usd(Math.abs(st.gain)) : '—'}</b></div>
-        <div class="stat"><span>Retail (MSRP)</span><b>${usd(st.msrp)}</b></div>
+        <div class="stat"><span>Retail (MSRP)</span><b>${st.msrpKnown ? usd(st.msrp) : '—'}</b></div>
       </div>
       <p class="small" style="margin-top:10px">Gain/loss compares value to price paid, for figures where you entered a price paid.</p>
     </section>` : `<div class="panel"><div class="summary-grid">
